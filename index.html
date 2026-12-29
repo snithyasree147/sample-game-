@@ -32,7 +32,11 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 3 · Grammar Gates</span>
+          <span class="hud-value" id="phaseLabel">Phase 4 · Challenge</span>
+        </div>
+        <div class="hud-pill" id="scorePill" hidden>
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="scoreValue">0</span>
         </div>
         <div class="hud-pill" id="distancePill" hidden>
           <span class="hud-label">Distance</span>
@@ -58,8 +62,11 @@
 
         <!-- Gate prompt banner -->
         <div class="gate-prompt" id="gatePrompt" hidden>
-          Run through the gate with the <strong>correct sentence</strong>!
+          Select the gate with the <strong>correct sentence</strong>!
         </div>
+
+        <!-- Answer feedback toast -->
+        <div class="feedback-toast" id="feedbackToast" role="status" aria-live="polite" hidden></div>
 
         <!-- Two Grammar Gates -->
         <section class="gates-row" aria-label="Grammar gates">
@@ -130,7 +137,7 @@
 
       <!-- Subtle bottom hint when started -->
       <div class="controls-hint" id="controlsHint" hidden>
-        Hold <strong>← / →</strong> (or <strong>A / D</strong>) to run left &amp; right · Click a gate to steer toward it.
+        <strong>← / →</strong> to move · Click a gate (or press <strong>1 / 2</strong> or <strong>Enter</strong>) to select it.
       </div>
 
       <!-- Intro Overlay: Game Title & Start Button -->

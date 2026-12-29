@@ -5,11 +5,14 @@
   const nextPairBtn = document.getElementById("nextPairBtn");
   const resetBtn = document.getElementById("resetBtn");
   const phaseLabel = document.getElementById("phaseLabel");
+  const scorePill = document.getElementById("scorePill");
+  const scoreValue = document.getElementById("scoreValue");
   const distancePill = document.getElementById("distancePill");
   const distanceValue = document.getElementById("distanceValue");
   const lanePill = document.getElementById("lanePill");
   const laneValue = document.getElementById("laneValue");
   const gatePrompt = document.getElementById("gatePrompt");
+  const feedbackToast = document.getElementById("feedbackToast");
   const controlsHint = document.getElementById("controlsHint");
   const player = document.getElementById("player");
   const gateLeft = document.getElementById("gateLeft");
@@ -46,8 +49,25 @@
 
   let pairIndex = 0;
   let correctSide = "left";
+  let score = 0;
+  let answerLocked = false;
+  let feedbackTimer = null;
+
+  function clearFeedback() {
+    if (feedbackTimer !== null) {
+      window.clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+    }
+    gateLeft.classList.remove("is-correct", "is-wrong");
+    gateRight.classList.remove("is-correct", "is-wrong");
+    feedbackToast.classList.remove("is-correct", "is-wrong");
+    feedbackToast.hidden = true;
+    feedbackToast.textContent = "";
+    answerLocked = false;
+  }
 
   function loadSentencePair(index) {
+    clearFeedback();
     const pair = SENTENCE_PAIRS[index % SENTENCE_PAIRS.length];
     const putCorrectOnLeft = Math.random() < 0.5;
     correctSide = putCorrectOnLeft ? "left" : "right";
@@ -66,6 +86,36 @@
   function showNextPair() {
     pairIndex = (pairIndex + 1) % SENTENCE_PAIRS.length;
     loadSentencePair(pairIndex);
+  }
+
+  function selectGate(side) {
+    if (!started || answerLocked) return;
+    answerLocked = true;
+    targetX = side === "left" ? 32 : 68;
+
+    const chosenGate = side === "left" ? gateLeft : gateRight;
+    const correctGate = correctSide === "left" ? gateLeft : gateRight;
+    const isCorrect = side === correctSide;
+
+    if (isCorrect) {
+      score += 10;
+      scoreValue.textContent = String(score);
+      chosenGate.classList.add("is-correct");
+      feedbackToast.textContent = "Correct! +10 points";
+      feedbackToast.className = "feedback-toast is-correct";
+    } else {
+      const rightSentence =
+        correctSide === "left" ? gateLeftText.textContent : gateRightText.textContent;
+      chosenGate.classList.add("is-wrong");
+      correctGate.classList.add("is-correct");
+      feedbackToast.textContent = `Wrong! Correct sentence: "${rightSentence}"`;
+      feedbackToast.className = "feedback-toast is-wrong";
+    }
+
+    feedbackToast.hidden = false;
+    feedbackTimer = window.setTimeout(() => {
+      if (started) showNextPair();
+    }, 1500);
   }
 
   const MIN_X = 24;
@@ -145,6 +195,7 @@
     playerX = CENTER_X;
     targetX = null;
     distance = 0;
+    score = 0;
     lastFrameTime = 0;
     keys.left = false;
     keys.right = false;
@@ -153,11 +204,13 @@
     introOverlay.classList.add("is-hidden");
     nextPairBtn.hidden = false;
     resetBtn.hidden = false;
+    scorePill.hidden = false;
     distancePill.hidden = false;
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 3 · Grammar Gates";
+    phaseLabel.textContent = "Phase 4 · Challenge";
+    scoreValue.textContent = "0";
     distanceValue.textContent = "0 m";
 
     loadSentencePair(pairIndex);
@@ -167,6 +220,7 @@
 
   function resetToIntro() {
     started = false;
+    clearFeedback();
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;
@@ -176,16 +230,18 @@
     playerX = CENTER_X;
     targetX = null;
     distance = 0;
+    score = 0;
 
     viewport.classList.remove("is-running");
     introOverlay.classList.remove("is-hidden");
     nextPairBtn.hidden = true;
     resetBtn.hidden = true;
+    scorePill.hidden = true;
     distancePill.hidden = true;
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 3 · Grammar Gates";
+    phaseLabel.textContent = "Phase 4 · Challenge";
     renderPlayer(0);
   }
 
@@ -193,25 +249,20 @@
   nextPairBtn.addEventListener("click", showNextPair);
   resetBtn.addEventListener("click", resetToIntro);
 
-  gateLeft.addEventListener("click", () => {
-    if (started) targetX = 32;
-  });
-
-  gateRight.addEventListener("click", () => {
-    if (started) targetX = 68;
-  });
+  gateLeft.addEventListener("click", () => selectGate("left"));
+  gateRight.addEventListener("click", () => selectGate("right"));
 
   gateLeft.addEventListener("keydown", (event) => {
     if (started && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      targetX = 32;
+      selectGate("left");
     }
   });
 
   gateRight.addEventListener("keydown", (event) => {
     if (started && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      targetX = 68;
+      selectGate("right");
     }
   });
 
@@ -235,6 +286,17 @@
     } else if (event.key === "ArrowDown" || key === "s") {
       event.preventDefault();
       targetX = CENTER_X;
+    } else if (key === "1") {
+      event.preventDefault();
+      selectGate("left");
+    } else if (key === "2") {
+      event.preventDefault();
+      selectGate("right");
+    } else if (key === "enter" || key === " ") {
+      event.preventDefault();
+      const lane = getLaneName(playerX);
+      if (lane === "Left") selectGate("left");
+      else if (lane === "Right") selectGate("right");
     }
   });
 
