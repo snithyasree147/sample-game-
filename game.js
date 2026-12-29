@@ -1,12 +1,19 @@
 (() => {
   const viewport = document.getElementById("gameViewport");
   const introOverlay = document.getElementById("introOverlay");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
+  const summaryText = document.getElementById("summaryText");
   const startBtn = document.getElementById("startBtn");
+  const playAgainBtn = document.getElementById("playAgainBtn");
   const nextPairBtn = document.getElementById("nextPairBtn");
   const resetBtn = document.getElementById("resetBtn");
   const phaseLabel = document.getElementById("phaseLabel");
+  const timerPill = document.getElementById("timerPill");
+  const timerValue = document.getElementById("timerValue");
   const scorePill = document.getElementById("scorePill");
   const scoreValue = document.getElementById("scoreValue");
+  const difficultyPill = document.getElementById("difficultyPill");
+  const difficultyValue = document.getElementById("difficultyValue");
   const livesPill = document.getElementById("livesPill");
   const livesValue = document.getElementById("livesValue");
   const distancePill = document.getElementById("distancePill");
@@ -143,13 +150,16 @@
   const CENTER_X = 50;
   const MOVE_SPEED = 62; // percent of track width per second
   const RUN_SPEED = 8.5; // meters per second
+  const ROUND_DURATION = 60; // seconds
   const OBSTACLE_LANES = [32, 50, 68];
-  const OBSTACLE_INTERVAL = 2.1; // seconds between spawns
+  const BASE_OBSTACLE_INTERVAL = 2.1; // seconds between spawns
 
   let started = false;
   let playerX = CENTER_X;
   let targetX = null;
   let distance = 0;
+  let timeLeft = ROUND_DURATION;
+  let difficulty = 1;
   let lives = 3;
   let spawnTimer = 0;
   let hitCooldown = 0;
@@ -177,14 +187,15 @@
       el,
       x: laneX,
       y: 36, // percent inside .world (36% near gates -> 105% off bottom)
-      speed: 32,
+      speed: 32 * difficulty,
       hit: false,
     });
   }
 
   function updateObstacles(dt) {
+    const currentInterval = Math.max(0.95, BASE_OBSTACLE_INTERVAL / difficulty);
     spawnTimer += dt;
-    if (spawnTimer >= OBSTACLE_INTERVAL) {
+    if (spawnTimer >= currentInterval) {
       spawnTimer = 0;
       spawnObstacle();
     }
@@ -268,8 +279,23 @@
     const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
     lastFrameTime = timestamp;
 
+    // Countdown timer & escalating difficulty
+    timeLeft = Math.max(0, timeLeft - dt);
+    const elapsed = ROUND_DURATION - timeLeft;
+    difficulty = 1 + (elapsed / ROUND_DURATION) * 1.1; // 1.0x -> 2.1x over 60s
+
+    const displaySeconds = Math.ceil(timeLeft);
+    timerValue.textContent = `${displaySeconds}s`;
+    timerPill.classList.toggle("is-warning", displaySeconds <= 10);
+    difficultyValue.textContent = `${difficulty.toFixed(1)}x`;
+
+    if (timeLeft <= 0) {
+      endGame();
+      return;
+    }
+
     // Continuous forward running distance
-    distance += RUN_SPEED * dt;
+    distance += RUN_SPEED * difficulty * dt;
     distanceValue.textContent = `${Math.floor(distance)} m`;
 
     // Horizontal player movement
@@ -299,6 +325,20 @@
     rafId = window.requestAnimationFrame(gameLoop);
   }
 
+  function endGame() {
+    started = false;
+    clearFeedback();
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    keys.left = false;
+    keys.right = false;
+    viewport.classList.remove("is-running");
+    summaryText.textContent = `Final Score: ${score} · Distance: ${Math.floor(distance)} m · Peak Speed: ${difficulty.toFixed(1)}x`;
+    gameOverOverlay.classList.remove("is-hidden");
+  }
+
   function startGame() {
     if (started) return;
     started = true;
@@ -306,6 +346,8 @@
     targetX = null;
     distance = 0;
     score = 0;
+    timeLeft = ROUND_DURATION;
+    difficulty = 1;
     lives = 3;
     clearObstacles();
     lastFrameTime = 0;
@@ -314,16 +356,22 @@
 
     viewport.classList.add("is-running");
     introOverlay.classList.add("is-hidden");
+    gameOverOverlay.classList.add("is-hidden");
     nextPairBtn.hidden = false;
     resetBtn.hidden = false;
+    timerPill.hidden = false;
+    timerPill.classList.remove("is-warning");
     scorePill.hidden = false;
+    difficultyPill.hidden = false;
     livesPill.hidden = false;
     distancePill.hidden = false;
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 6 · Obstacles";
+    phaseLabel.textContent = "Phase 7 · Timer & Score";
+    timerValue.textContent = `${ROUND_DURATION}s`;
     scoreValue.textContent = "0";
+    difficultyValue.textContent = "1.0x";
     livesValue.textContent = "3";
     distanceValue.textContent = "0 m";
 
@@ -346,23 +394,30 @@
     targetX = null;
     distance = 0;
     score = 0;
+    timeLeft = ROUND_DURATION;
+    difficulty = 1;
     lives = 3;
 
     viewport.classList.remove("is-running");
     introOverlay.classList.remove("is-hidden");
+    gameOverOverlay.classList.add("is-hidden");
     nextPairBtn.hidden = true;
     resetBtn.hidden = true;
+    timerPill.hidden = true;
+    timerPill.classList.remove("is-warning");
     scorePill.hidden = true;
+    difficultyPill.hidden = true;
     livesPill.hidden = true;
     distancePill.hidden = true;
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 6 · Obstacles";
+    phaseLabel.textContent = "Phase 7 · Timer & Score";
     renderPlayer(0);
   }
 
   startBtn.addEventListener("click", startGame);
+  playAgainBtn.addEventListener("click", startGame);
   nextPairBtn.addEventListener("click", showNextPair);
   resetBtn.addEventListener("click", resetToIntro);
 

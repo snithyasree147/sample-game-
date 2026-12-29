@@ -32,11 +32,19 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 6 · Obstacles</span>
+          <span class="hud-value" id="phaseLabel">Phase 7 · Timer &amp; Score</span>
+        </div>
+        <div class="hud-pill" id="timerPill" hidden>
+          <span class="hud-label">Time</span>
+          <span class="hud-value" id="timerValue">60s</span>
         </div>
         <div class="hud-pill" id="scorePill" hidden>
           <span class="hud-label">Score</span>
           <span class="hud-value" id="scoreValue">0</span>
+        </div>
+        <div class="hud-pill" id="difficultyPill" hidden>
+          <span class="hud-label">Speed</span>
+          <span class="hud-value" id="difficultyValue">1.0x</span>
         </div>
         <div class="hud-pill" id="livesPill" hidden>
           <span class="hud-label">Lives</span>
@@ -146,6 +154,20 @@
       <div class="controls-hint" id="controlsHint" hidden>
         <strong>← / →</strong> to move · Click a gate (or press <strong>1 / 2</strong> or <strong>Enter</strong>) to select it.
       </div>
+
+      <!-- Time's Up Overlay -->
+      <section class="intro-overlay is-hidden" id="gameOverOverlay" aria-label="Round summary">
+        <div class="intro-card">
+          <p class="intro-badge">Time's Up!</p>
+          <h2 class="game-title">Round Complete</h2>
+          <p class="game-subtitle" id="summaryText">
+            Final Score: 0 · Distance: 0 m
+          </p>
+          <button type="button" class="start-btn" id="playAgainBtn">
+            Play Again
+          </button>
+        </div>
+      </section>
 
       <!-- Intro Overlay: Game Title & Start Button -->
       <section class="intro-overlay" id="introOverlay" aria-label="Game introduction">

@@ -175,6 +175,15 @@ body {
   font-weight: 700;
 }
 
+.hud-pill.is-warning {
+  background: rgba(185, 28, 28, 0.9);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+}
+
+.hud-pill.is-warning .hud-label {
+  color: #fecaca;
+}
+
 .hud-reset {
   margin-left: auto;
   border: none;
