@@ -28,11 +28,11 @@
       <header class="hud" id="hud" aria-label="Game status">
         <div class="hud-pill">
           <span class="hud-label">Level</span>
-          <span class="hud-value" id="levelLabel">2 · Grammar Challenge</span>
+          <span class="hud-value" id="levelLabel">3 · Advanced Grammar</span>
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 8 · Level 2 Complete</span>
+          <span class="hud-value" id="phaseLabel">Phase 9 · Tense Challenges</span>
         </div>
         <div class="hud-pill" id="questionPill" hidden>
           <span class="hud-label">Question</span>
@@ -84,13 +84,27 @@
         <!-- Answer feedback toast -->
         <div class="feedback-toast" id="feedbackToast" role="status" aria-live="polite" hidden></div>
 
-        <!-- Two Grammar Gates -->
-        <section class="gates-row" aria-label="Grammar gates">
+        <!-- Three Grammar Gates (Past / Present / Future) -->
+        <section class="gates-row gates-three" aria-label="Grammar gates">
           <div class="gate gate-left" id="gateLeft" role="button" tabindex="0" aria-label="Left grammar gate">
             <div class="gate-arch">
               <div class="gate-sign">
-                <span class="gate-tag">Gate A</span>
-                <span class="gate-word" id="gateLeftText">She goes to school.</span>
+                <span class="gate-tag">Gate A · 1</span>
+                <span class="gate-word" id="gateLeftText">She went yesterday.</span>
+              </div>
+              <div class="gate-pillars">
+                <span class="pillar"></span>
+                <span class="pillar"></span>
+              </div>
+            </div>
+            <div class="gate-glow"></div>
+          </div>
+
+          <div class="gate gate-center" id="gateCenter" role="button" tabindex="0" aria-label="Center grammar gate">
+            <div class="gate-arch">
+              <div class="gate-sign">
+                <span class="gate-tag">Gate B · 2</span>
+                <span class="gate-word" id="gateCenterText">She goes every day.</span>
               </div>
               <div class="gate-pillars">
                 <span class="pillar"></span>
@@ -103,8 +117,8 @@
           <div class="gate gate-right" id="gateRight" role="button" tabindex="0" aria-label="Right grammar gate">
             <div class="gate-arch">
               <div class="gate-sign">
-                <span class="gate-tag">Gate B</span>
-                <span class="gate-word" id="gateRightText">She go to school.</span>
+                <span class="gate-tag">Gate C · 3</span>
+                <span class="gate-word" id="gateRightText">She will go tomorrow.</span>
               </div>
               <div class="gate-pillars">
                 <span class="pillar"></span>
@@ -156,7 +170,7 @@
 
       <!-- Subtle bottom hint when started -->
       <div class="controls-hint" id="controlsHint" hidden>
-        <strong>← / →</strong> to move · Click a gate (or press <strong>1 / 2</strong> or <strong>Enter</strong>) to select it.
+        <strong>← / →</strong> to move · Click a gate or press <strong>1 / 2 / 3</strong> (or <strong>Enter</strong>) to select.
       </div>
 
       <!-- Level 2 Completion / Time's Up Overlay -->
@@ -176,13 +190,13 @@
       <!-- Intro Overlay: Game Title & Start Button -->
       <section class="intro-overlay" id="introOverlay" aria-label="Game introduction">
         <div class="intro-card">
-          <p class="intro-badge">Level 2 · Grammar Challenge</p>
+          <p class="intro-badge">Level 3 · Advanced Grammar</p>
           <h1 class="game-title">Grammar Runner</h1>
           <p class="game-subtitle">
-            Phase 6: Dodge moving obstacles while choosing the right Simple Present tense gate!
+            Phase 9: Past, Present &amp; Future Tense Challenges — choose the right gate out of 3!
           </p>
           <button type="button" class="start-btn" id="startBtn">
-            Start Level 2
+            Start Level 3
           </button>
         </div>
       </section>

@@ -30,62 +30,86 @@
   const controlsHint = document.getElementById("controlsHint");
   const player = document.getElementById("player");
   const gateLeft = document.getElementById("gateLeft");
+  const gateCenter = document.getElementById("gateCenter");
   const gateRight = document.getElementById("gateRight");
   const gateLeftText = document.getElementById("gateLeftText");
+  const gateCenterText = document.getElementById("gateCenterText");
   const gateRightText = document.getElementById("gateRightText");
 
   const SENTENCE_PAIRS = [
     {
-      question: "Simple Present: Choose the correct sentence for 'She' + 'go'.",
-      correct: "She goes to school every day.",
-      incorrect: "She go to school every day.",
+      question: "PAST TENSE: Choose the correct sentence.",
+      options: [
+        { text: "She visited her grandma yesterday.", correct: true },
+        { text: "She visits her grandma yesterday.", correct: false },
+        { text: "She will visit her grandma yesterday.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct sentence for 'He' + 'play'.",
-      correct: "He plays football on Sundays.",
-      incorrect: "He play football on Sundays.",
+      question: "PRESENT TENSE: Choose the correct sentence.",
+      options: [
+        { text: "They play chess every evening.", correct: true },
+        { text: "They played chess every evening.", correct: false },
+        { text: "They will play chess every evening.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct sentence for 'They' + 'study'.",
-      correct: "They study English every morning.",
-      incorrect: "They studies English every morning.",
+      question: "FUTURE TENSE: Choose the correct sentence.",
+      options: [
+        { text: "We will travel to London next week.", correct: true },
+        { text: "We traveled to London next week.", correct: false },
+        { text: "We travel to London next week.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct sentence for 'The sun' + 'rise'.",
-      correct: "The sun rises in the east.",
-      incorrect: "The sun rise in the east.",
+      question: "PAST TENSE: Choose the correct irregular verb.",
+      options: [
+        { text: "He wrote a letter last night.", correct: true },
+        { text: "He writes a letter last night.", correct: false },
+        { text: "He will write a letter last night.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct sentence for 'Birds' + 'fly'.",
-      correct: "Birds fly in the sky.",
-      incorrect: "Birds flies in the sky.",
+      question: "PRESENT TENSE: Choose the correct sentence.",
+      options: [
+        { text: "Water freezes at zero degrees.", correct: true },
+        { text: "Water froze at zero degrees.", correct: false },
+        { text: "Water will freeze at zero degrees.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct sentence for 'My mother' + 'cook'.",
-      correct: "My mother cooks delicious food.",
-      incorrect: "My mother cook delicious food.",
+      question: "FUTURE TENSE: Choose the correct sentence.",
+      options: [
+        { text: "I will finish my project tomorrow.", correct: true },
+        { text: "I finished my project tomorrow.", correct: false },
+        { text: "I finish my project tomorrow.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct negative sentence.",
-      correct: "He does not like spicy food.",
-      incorrect: "He do not like spicy food.",
+      question: "PAST TENSE: Choose the correct negative sentence.",
+      options: [
+        { text: "She did not attend the meeting.", correct: true },
+        { text: "She does not attend the meeting yesterday.", correct: false },
+        { text: "She will not attend the meeting yesterday.", correct: false },
+      ],
     },
     {
-      question: "Simple Present: Choose the correct question form.",
-      correct: "Do you wake up early?",
-      incorrect: "Does you wake up early?",
-    },
-    {
-      question: "Simple Present: Choose the correct sentence for 'Water' + 'boil'.",
-      correct: "Water boils at 100 degrees Celsius.",
-      incorrect: "Water boil at 100 degrees Celsius.",
-    },
-    {
-      question: "Simple Present: Choose the correct sentence for 'My friends' + 'visit'.",
-      correct: "My friends visit me every weekend.",
-      incorrect: "My friends visits me every weekend.",
+      question: "FUTURE TENSE: Choose the correct question form.",
+      options: [
+        { text: "Will they arrive by 6 PM?", correct: true },
+        { text: "Did they arrive tomorrow at 6 PM?", correct: false },
+        { text: "Do they arrive tomorrow at 6 PM?", correct: false },
+      ],
     },
   ];
+
+  const GATE_MAP = {
+    left: { el: gateLeft, textEl: gateLeftText, x: 24 },
+    center: { el: gateCenter, textEl: gateCenterText, x: 50 },
+    right: { el: gateRight, textEl: gateRightText, x: 76 },
+  };
+  const GATE_KEYS = ["left", "center", "right"];
+  const POINTS_PER_CORRECT = 15;
 
   let pairIndex = 0;
   let correctSide = "left";
@@ -95,13 +119,23 @@
   let answerLocked = false;
   let feedbackTimer = null;
 
+  function shuffle(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   function clearFeedback() {
     if (feedbackTimer !== null) {
       window.clearTimeout(feedbackTimer);
       feedbackTimer = null;
     }
-    gateLeft.classList.remove("is-correct", "is-wrong");
-    gateRight.classList.remove("is-correct", "is-wrong");
+    GATE_KEYS.forEach((side) => {
+      GATE_MAP[side].el.classList.remove("is-correct", "is-wrong");
+    });
     feedbackToast.classList.remove("is-correct", "is-wrong");
     feedbackToast.hidden = true;
     feedbackToast.textContent = "";
@@ -111,20 +145,18 @@
   function loadSentencePair(index) {
     clearFeedback();
     const pair = SENTENCE_PAIRS[index % SENTENCE_PAIRS.length];
-    const putCorrectOnLeft = Math.random() < 0.5;
-    correctSide = putCorrectOnLeft ? "left" : "right";
+    const shuffled = shuffle(pair.options);
 
-    const leftSentence = putCorrectOnLeft ? pair.correct : pair.incorrect;
-    const rightSentence = putCorrectOnLeft ? pair.incorrect : pair.correct;
+    GATE_KEYS.forEach((side, idx) => {
+      const opt = shuffled[idx];
+      GATE_MAP[side].textEl.textContent = opt.text;
+      GATE_MAP[side].el.dataset.correct = String(opt.correct);
+      GATE_MAP[side].el.setAttribute("aria-label", `${side} grammar gate: ${opt.text}`);
+      if (opt.correct) correctSide = side;
+    });
 
-    gateLeftText.textContent = leftSentence;
-    gateRightText.textContent = rightSentence;
     gatePrompt.textContent = pair.question;
     questionValue.textContent = `${Math.min(answeredCount + 1, SENTENCE_PAIRS.length)} / ${SENTENCE_PAIRS.length}`;
-    gateLeft.dataset.correct = String(putCorrectOnLeft);
-    gateRight.dataset.correct = String(!putCorrectOnLeft);
-    gateLeft.setAttribute("aria-label", `Left grammar gate: ${leftSentence}`);
-    gateRight.setAttribute("aria-label", `Right grammar gate: ${rightSentence}`);
   }
 
   function showNextPair() {
@@ -140,22 +172,21 @@
     if (!started || answerLocked) return;
     answerLocked = true;
     answeredCount += 1;
-    targetX = side === "left" ? 32 : 68;
+    targetX = GATE_MAP[side].x;
 
-    const chosenGate = side === "left" ? gateLeft : gateRight;
-    const correctGate = correctSide === "left" ? gateLeft : gateRight;
+    const chosenGate = GATE_MAP[side].el;
+    const correctGate = GATE_MAP[correctSide].el;
     const isCorrect = side === correctSide;
 
     if (isCorrect) {
-      score += 10;
+      score += POINTS_PER_CORRECT;
       correctCount += 1;
       scoreValue.textContent = String(score);
       chosenGate.classList.add("is-correct");
-      feedbackToast.textContent = "Correct! +10 points";
+      feedbackToast.textContent = `Correct! +${POINTS_PER_CORRECT} points`;
       feedbackToast.className = "feedback-toast is-correct";
     } else {
-      const rightSentence =
-        correctSide === "left" ? gateLeftText.textContent : gateRightText.textContent;
+      const rightSentence = GATE_MAP[correctSide].textEl.textContent;
       chosenGate.classList.add("is-wrong");
       correctGate.classList.add("is-correct");
       feedbackToast.textContent = `Wrong! Correct sentence: "${rightSentence}"`;
@@ -165,7 +196,7 @@
     feedbackToast.hidden = false;
     feedbackTimer = window.setTimeout(() => {
       if (started) showNextPair();
-    }, 1200);
+    }, 1300);
   }
 
   const MIN_X = 24;
@@ -292,6 +323,7 @@
     const lane = getLaneName(playerX);
     laneValue.textContent = lane;
     gateLeft.classList.toggle("is-selected", lane === "Left");
+    gateCenter.classList.toggle("is-selected", lane === "Center");
     gateRight.classList.toggle("is-selected", lane === "Right");
   }
 
@@ -358,8 +390,8 @@
     keys.left = false;
     keys.right = false;
     viewport.classList.remove("is-running");
-    endBadge.textContent = completed ? "Level 2 Complete!" : "Time's Up!";
-    endTitle.textContent = completed ? "Awesome Job!" : "Round Complete";
+    endBadge.textContent = completed ? "Level 3 Complete!" : "Time's Up!";
+    endTitle.textContent = completed ? "Grammar Master!" : "Round Complete";
     summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Distance: ${Math.floor(distance)} m · Peak Speed: ${difficulty.toFixed(1)}x`;
     gameOverOverlay.classList.remove("is-hidden");
   }
@@ -397,7 +429,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 8 · Level 2";
+    phaseLabel.textContent = "Phase 9 · Tense Challenges";
     timerValue.textContent = `${ROUND_DURATION}s`;
     scoreValue.textContent = "0";
     difficultyValue.textContent = "1.0x";
@@ -445,7 +477,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 8 · Level 2 Complete";
+    phaseLabel.textContent = "Phase 9 · Tense Challenges";
     renderPlayer(0);
   }
 
@@ -455,20 +487,16 @@
   resetBtn.addEventListener("click", resetToIntro);
 
   gateLeft.addEventListener("click", () => selectGate("left"));
+  gateCenter.addEventListener("click", () => selectGate("center"));
   gateRight.addEventListener("click", () => selectGate("right"));
 
-  gateLeft.addEventListener("keydown", (event) => {
-    if (started && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      selectGate("left");
-    }
-  });
-
-  gateRight.addEventListener("keydown", (event) => {
-    if (started && (event.key === "Enter" || event.key === " ")) {
-      event.preventDefault();
-      selectGate("right");
-    }
+  GATE_KEYS.forEach((side) => {
+    GATE_MAP[side].el.addEventListener("keydown", (event) => {
+      if (started && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        selectGate(side);
+      }
+    });
   });
 
   window.addEventListener("keydown", (event) => {
@@ -496,12 +524,14 @@
       selectGate("left");
     } else if (key === "2") {
       event.preventDefault();
+      selectGate("center");
+    } else if (key === "3") {
+      event.preventDefault();
       selectGate("right");
     } else if (key === "enter" || key === " ") {
       event.preventDefault();
-      const lane = getLaneName(playerX);
-      if (lane === "Left") selectGate("left");
-      else if (lane === "Right") selectGate("right");
+      const lane = getLaneName(playerX).toLowerCase();
+      selectGate(lane);
     }
   });
 

@@ -296,6 +296,32 @@ body {
   filter: brightness(1.08);
 }
 
+.gates-row.gates-three {
+  width: min(92%, 860px);
+  gap: 12px;
+}
+
+.gates-three .gate {
+  width: 32%;
+}
+
+.gates-three .gate-word {
+  font-size: clamp(0.82rem, 1.45vw, 1rem);
+  min-height: 2.9em;
+}
+
+.gate-center .gate-sign {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+}
+
+.gate-center .pillar {
+  background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
+}
+
+.gate-center .gate-glow {
+  background: #0ea5e9;
+}
+
 .gate-arch {
   position: relative;
   z-index: 2;
