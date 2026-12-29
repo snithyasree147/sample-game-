@@ -22,28 +22,44 @@
 
   const SENTENCE_PAIRS = [
     {
-      correct: "She goes to school.",
-      incorrect: "She go to school.",
+      question: "Simple Present: Choose the correct sentence for 'She' + 'go'.",
+      correct: "She goes to school every day.",
+      incorrect: "She go to school every day.",
     },
     {
-      correct: "I ate an apple.",
-      incorrect: "I ate a apple.",
+      question: "Simple Present: Choose the correct sentence for 'He' + 'play'.",
+      correct: "He plays football on Sundays.",
+      incorrect: "He play football on Sundays.",
     },
     {
-      correct: "They are playing outside.",
-      incorrect: "They is playing outside.",
+      question: "Simple Present: Choose the correct sentence for 'They' + 'study'.",
+      correct: "They study English every morning.",
+      incorrect: "They studies English every morning.",
     },
     {
-      correct: "He has two dogs.",
-      incorrect: "He have two dogs.",
+      question: "Simple Present: Choose the correct sentence for 'The sun' + 'rise'.",
+      correct: "The sun rises in the east.",
+      incorrect: "The sun rise in the east.",
     },
     {
-      correct: "We went to the park.",
-      incorrect: "We goed to the park.",
+      question: "Simple Present: Choose the correct sentence for 'Birds' + 'fly'.",
+      correct: "Birds fly in the sky.",
+      incorrect: "Birds flies in the sky.",
     },
     {
-      correct: "The cat sleeps on the bed.",
-      incorrect: "The cat sleep on the bed.",
+      question: "Simple Present: Choose the correct sentence for 'My mother' + 'cook'.",
+      correct: "My mother cooks delicious food.",
+      incorrect: "My mother cook delicious food.",
+    },
+    {
+      question: "Simple Present: Choose the correct negative sentence.",
+      correct: "He does not like spicy food.",
+      incorrect: "He do not like spicy food.",
+    },
+    {
+      question: "Simple Present: Choose the correct question form.",
+      correct: "Do you wake up early?",
+      incorrect: "Does you wake up early?",
     },
   ];
 
@@ -77,6 +93,7 @@
 
     gateLeftText.textContent = leftSentence;
     gateRightText.textContent = rightSentence;
+    gatePrompt.textContent = pair.question;
     gateLeft.dataset.correct = String(putCorrectOnLeft);
     gateRight.dataset.correct = String(!putCorrectOnLeft);
     gateLeft.setAttribute("aria-label", `Left grammar gate: ${leftSentence}`);
@@ -209,7 +226,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 4 · Challenge";
+    phaseLabel.textContent = "Phase 5 · Simple Present";
     scoreValue.textContent = "0";
     distanceValue.textContent = "0 m";
 
@@ -241,7 +258,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 4 · Challenge";
+    phaseLabel.textContent = "Phase 5 · Simple Present";
     renderPlayer(0);
   }
 
