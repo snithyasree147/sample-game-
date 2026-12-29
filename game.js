@@ -163,6 +163,7 @@
     });
 
     gatePrompt.textContent = pair.question;
+    questionTimeLeft = QUESTION_TIME;
     questionValue.textContent = `${Math.min(answeredCount + 1, SENTENCE_PAIRS.length)} / ${SENTENCE_PAIRS.length}`;
   }
 
@@ -221,17 +222,19 @@
   const MIN_X = 24;
   const MAX_X = 76;
   const CENTER_X = 50;
-  const MOVE_SPEED = 68; // percent of track width per second
-  const RUN_SPEED = 10.5; // slightly faster running speed (meters per second)
-  const ROUND_DURATION = 60; // seconds
+  const MOVE_SPEED = 78; // crisp horizontal dodge speed
+  const RUN_SPEED = 14.0; // fast running speed (meters per second)
+  const ROUND_DURATION = 40; // reduced round time (seconds)
+  const QUESTION_TIME = 10; // seconds allowed per gate choice
   const OBSTACLE_LANES = [32, 50, 68];
-  const BASE_OBSTACLE_INTERVAL = 2.1; // seconds between spawns
+  const BASE_OBSTACLE_INTERVAL = 1.45; // faster obstacle spawning
 
   let started = false;
   let playerX = CENTER_X;
   let targetX = null;
   let distance = 0;
   let timeLeft = ROUND_DURATION;
+  let questionTimeLeft = QUESTION_TIME;
   let difficulty = 1;
   let gatePhase = 0;
   let lives = 3;
@@ -256,7 +259,7 @@
     el.style.setProperty("--obs-scale", "0.55");
     obstaclesLayer.appendChild(el);
 
-    const baseSpeed = type === "cone" ? 40 : type === "drifter" ? 30 : 32;
+    const baseSpeed = type === "cone" ? 54 : type === "drifter" ? 42 : 46;
     obstacles.push({
       el,
       type,
@@ -291,7 +294,7 @@
   }
 
   function updateObstacles(dt) {
-    const currentInterval = Math.max(0.85, BASE_OBSTACLE_INTERVAL / difficulty);
+    const currentInterval = Math.max(0.65, BASE_OBSTACLE_INTERVAL / difficulty);
     spawnTimer += dt;
     if (spawnTimer >= currentInterval) {
       spawnTimer = 0;
@@ -404,6 +407,26 @@
       return;
     }
 
+    // Per-question gate choice countdown
+    if (!answerLocked) {
+      questionTimeLeft -= dt;
+      if (questionTimeLeft <= 0) {
+        questionTimeLeft = QUESTION_TIME;
+        answerLocked = true;
+        answeredCount += 1;
+        streak = 0;
+        score = Math.max(0, score - WRONG_PENALTY);
+        scoreValue.textContent = String(score);
+        streakValue.textContent = "0";
+        feedbackToast.textContent = `Too slow! -${WRONG_PENALTY} pts`;
+        feedbackToast.className = "feedback-toast is-wrong";
+        feedbackToast.hidden = false;
+        feedbackTimer = window.setTimeout(() => {
+          if (started) showNextPair();
+        }, 900);
+      }
+    }
+
     // Continuous forward running distance
     distance += RUN_SPEED * difficulty * dt;
     distanceValue.textContent = `${Math.floor(distance)} m`;
@@ -492,7 +515,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 13 · Complex Grammar";
+    phaseLabel.textContent = "Phase 14 · Fast Challenge";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -544,7 +567,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 13 · Complex Grammar";
+    phaseLabel.textContent = "Phase 14 · Fast Challenge";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
