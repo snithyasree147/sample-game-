@@ -32,7 +32,11 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 7 · Timer &amp; Score</span>
+          <span class="hud-value" id="phaseLabel">Phase 8 · Level 2 Complete</span>
+        </div>
+        <div class="hud-pill" id="questionPill" hidden>
+          <span class="hud-label">Question</span>
+          <span class="hud-value" id="questionValue">1 / 10</span>
         </div>
         <div class="hud-pill" id="timerPill" hidden>
           <span class="hud-label">Time</span>
@@ -155,13 +159,13 @@
         <strong>← / →</strong> to move · Click a gate (or press <strong>1 / 2</strong> or <strong>Enter</strong>) to select it.
       </div>
 
-      <!-- Time's Up Overlay -->
-      <section class="intro-overlay is-hidden" id="gameOverOverlay" aria-label="Round summary">
+      <!-- Level 2 Completion / Time's Up Overlay -->
+      <section class="intro-overlay is-hidden" id="gameOverOverlay" aria-label="Level completion summary">
         <div class="intro-card">
-          <p class="intro-badge">Time's Up!</p>
-          <h2 class="game-title">Round Complete</h2>
+          <p class="intro-badge" id="endBadge">Level 2 Complete!</p>
+          <h2 class="game-title" id="endTitle">Awesome Job!</h2>
           <p class="game-subtitle" id="summaryText">
-            Final Score: 0 · Distance: 0 m
+            Final Score: 0 · Correct: 0 / 10 · Distance: 0 m
           </p>
           <button type="button" class="start-btn" id="playAgainBtn">
             Play Again

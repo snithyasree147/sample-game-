@@ -2,12 +2,16 @@
   const viewport = document.getElementById("gameViewport");
   const introOverlay = document.getElementById("introOverlay");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
+  const endBadge = document.getElementById("endBadge");
+  const endTitle = document.getElementById("endTitle");
   const summaryText = document.getElementById("summaryText");
   const startBtn = document.getElementById("startBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
   const nextPairBtn = document.getElementById("nextPairBtn");
   const resetBtn = document.getElementById("resetBtn");
   const phaseLabel = document.getElementById("phaseLabel");
+  const questionPill = document.getElementById("questionPill");
+  const questionValue = document.getElementById("questionValue");
   const timerPill = document.getElementById("timerPill");
   const timerValue = document.getElementById("timerValue");
   const scorePill = document.getElementById("scorePill");
@@ -71,11 +75,23 @@
       correct: "Do you wake up early?",
       incorrect: "Does you wake up early?",
     },
+    {
+      question: "Simple Present: Choose the correct sentence for 'Water' + 'boil'.",
+      correct: "Water boils at 100 degrees Celsius.",
+      incorrect: "Water boil at 100 degrees Celsius.",
+    },
+    {
+      question: "Simple Present: Choose the correct sentence for 'My friends' + 'visit'.",
+      correct: "My friends visit me every weekend.",
+      incorrect: "My friends visits me every weekend.",
+    },
   ];
 
   let pairIndex = 0;
   let correctSide = "left";
   let score = 0;
+  let correctCount = 0;
+  let answeredCount = 0;
   let answerLocked = false;
   let feedbackTimer = null;
 
@@ -104,6 +120,7 @@
     gateLeftText.textContent = leftSentence;
     gateRightText.textContent = rightSentence;
     gatePrompt.textContent = pair.question;
+    questionValue.textContent = `${Math.min(answeredCount + 1, SENTENCE_PAIRS.length)} / ${SENTENCE_PAIRS.length}`;
     gateLeft.dataset.correct = String(putCorrectOnLeft);
     gateRight.dataset.correct = String(!putCorrectOnLeft);
     gateLeft.setAttribute("aria-label", `Left grammar gate: ${leftSentence}`);
@@ -111,6 +128,10 @@
   }
 
   function showNextPair() {
+    if (answeredCount >= SENTENCE_PAIRS.length) {
+      endGame(true);
+      return;
+    }
     pairIndex = (pairIndex + 1) % SENTENCE_PAIRS.length;
     loadSentencePair(pairIndex);
   }
@@ -118,6 +139,7 @@
   function selectGate(side) {
     if (!started || answerLocked) return;
     answerLocked = true;
+    answeredCount += 1;
     targetX = side === "left" ? 32 : 68;
 
     const chosenGate = side === "left" ? gateLeft : gateRight;
@@ -126,6 +148,7 @@
 
     if (isCorrect) {
       score += 10;
+      correctCount += 1;
       scoreValue.textContent = String(score);
       chosenGate.classList.add("is-correct");
       feedbackToast.textContent = "Correct! +10 points";
@@ -142,14 +165,14 @@
     feedbackToast.hidden = false;
     feedbackTimer = window.setTimeout(() => {
       if (started) showNextPair();
-    }, 1500);
+    }, 1200);
   }
 
   const MIN_X = 24;
   const MAX_X = 76;
   const CENTER_X = 50;
-  const MOVE_SPEED = 62; // percent of track width per second
-  const RUN_SPEED = 8.5; // meters per second
+  const MOVE_SPEED = 68; // percent of track width per second
+  const RUN_SPEED = 10.5; // slightly faster running speed (meters per second)
   const ROUND_DURATION = 60; // seconds
   const OBSTACLE_LANES = [32, 50, 68];
   const BASE_OBSTACLE_INTERVAL = 2.1; // seconds between spawns
@@ -325,7 +348,7 @@
     rafId = window.requestAnimationFrame(gameLoop);
   }
 
-  function endGame() {
+  function endGame(completed = false) {
     started = false;
     clearFeedback();
     if (rafId !== null) {
@@ -335,7 +358,9 @@
     keys.left = false;
     keys.right = false;
     viewport.classList.remove("is-running");
-    summaryText.textContent = `Final Score: ${score} · Distance: ${Math.floor(distance)} m · Peak Speed: ${difficulty.toFixed(1)}x`;
+    endBadge.textContent = completed ? "Level 2 Complete!" : "Time's Up!";
+    endTitle.textContent = completed ? "Awesome Job!" : "Round Complete";
+    summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Distance: ${Math.floor(distance)} m · Peak Speed: ${difficulty.toFixed(1)}x`;
     gameOverOverlay.classList.remove("is-hidden");
   }
 
@@ -346,6 +371,9 @@
     targetX = null;
     distance = 0;
     score = 0;
+    correctCount = 0;
+    answeredCount = 0;
+    pairIndex = 0;
     timeLeft = ROUND_DURATION;
     difficulty = 1;
     lives = 3;
@@ -359,6 +387,7 @@
     gameOverOverlay.classList.add("is-hidden");
     nextPairBtn.hidden = false;
     resetBtn.hidden = false;
+    questionPill.hidden = false;
     timerPill.hidden = false;
     timerPill.classList.remove("is-warning");
     scorePill.hidden = false;
@@ -368,7 +397,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 7 · Timer & Score";
+    phaseLabel.textContent = "Phase 8 · Level 2";
     timerValue.textContent = `${ROUND_DURATION}s`;
     scoreValue.textContent = "0";
     difficultyValue.textContent = "1.0x";
@@ -394,6 +423,9 @@
     targetX = null;
     distance = 0;
     score = 0;
+    correctCount = 0;
+    answeredCount = 0;
+    pairIndex = 0;
     timeLeft = ROUND_DURATION;
     difficulty = 1;
     lives = 3;
@@ -403,6 +435,7 @@
     gameOverOverlay.classList.add("is-hidden");
     nextPairBtn.hidden = true;
     resetBtn.hidden = true;
+    questionPill.hidden = true;
     timerPill.hidden = true;
     timerPill.classList.remove("is-warning");
     scorePill.hidden = true;
@@ -412,7 +445,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 7 · Timer & Score";
+    phaseLabel.textContent = "Phase 8 · Level 2 Complete";
     renderPlayer(0);
   }
 
