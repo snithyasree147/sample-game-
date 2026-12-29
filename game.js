@@ -22,6 +22,8 @@
   const difficultyValue = document.getElementById("difficultyValue");
   const livesPill = document.getElementById("livesPill");
   const livesValue = document.getElementById("livesValue");
+  const mistakesPill = document.getElementById("mistakesPill");
+  const mistakesValue = document.getElementById("mistakesValue");
   const distancePill = document.getElementById("distancePill");
   const distanceValue = document.getElementById("distanceValue");
   const lanePill = document.getElementById("lanePill");
@@ -115,12 +117,14 @@
   const POINTS_PER_CORRECT = 20;
   const STREAK_BONUS = 5;
   const WRONG_PENALTY = 5;
+  const MAX_MISTAKES = 3;
 
   let pairIndex = 0;
   let correctSide = "left";
   let score = 0;
   let streak = 0;
   let bestStreak = 0;
+  let mistakes = 0;
   let correctCount = 0;
   let answeredCount = 0;
   let answerLocked = false;
@@ -203,14 +207,24 @@
       feedbackToast.className = "feedback-toast is-correct";
     } else {
       streak = 0;
+      mistakes += 1;
       score = Math.max(0, score - WRONG_PENALTY);
       scoreValue.textContent = String(score);
       streakValue.textContent = "0";
+      mistakesValue.textContent = `${mistakes} / ${MAX_MISTAKES}`;
       const rightSentence = GATE_MAP[correctSide].textEl.textContent;
       chosenGate.classList.add("is-wrong");
       correctGate.classList.add("is-correct");
-      feedbackToast.textContent = `Wrong! -${WRONG_PENALTY} pts · Correct: "${rightSentence}"`;
+      feedbackToast.textContent = `Wrong! -${WRONG_PENALTY} pts · Mistakes: ${mistakes}/${MAX_MISTAKES} · Correct: "${rightSentence}"`;
       feedbackToast.className = "feedback-toast is-wrong";
+
+      if (mistakes >= MAX_MISTAKES) {
+        feedbackToast.hidden = false;
+        feedbackTimer = window.setTimeout(() => {
+          endGame(false, "Too many mistakes!");
+        }, 900);
+        return;
+      }
     }
 
     feedbackToast.hidden = false;
@@ -332,21 +346,23 @@
           obs.hit = true;
           hitCooldown = 1.0;
           lives = Math.max(0, lives - 1);
+          mistakes += 1;
           livesValue.textContent = String(lives);
+          mistakesValue.textContent = `${mistakes} / ${MAX_MISTAKES}`;
           player.classList.remove("is-hit");
           void player.offsetWidth;
           player.classList.add("is-hit");
 
           feedbackToast.textContent =
-            lives > 0
-              ? `Ouch! Watch the obstacles! Lives left: ${lives}`
-              : "Out of lives! Resetting lives to 3 — keep running!";
+            lives > 0 && mistakes < MAX_MISTAKES
+              ? `Ouch! Hazard hit! Lives: ${lives} · Mistakes: ${mistakes}/${MAX_MISTAKES}`
+              : "Game Over! Too many hits!";
           feedbackToast.className = "feedback-toast is-wrong";
           feedbackToast.hidden = false;
 
-          if (lives === 0) {
-            lives = 3;
-            livesValue.textContent = "3";
+          if (lives === 0 || mistakes >= MAX_MISTAKES) {
+            endGame(false, "You ran out of lives!");
+            return;
           }
 
           window.setTimeout(() => {
@@ -463,7 +479,7 @@
     rafId = window.requestAnimationFrame(gameLoop);
   }
 
-  function endGame(completed = false) {
+  function endGame(completed = false, reason = "") {
     started = false;
     clearFeedback();
     if (rafId !== null) {
@@ -473,9 +489,17 @@
     keys.left = false;
     keys.right = false;
     viewport.classList.remove("is-running");
-    endBadge.textContent = completed ? "Level 4 Complete!" : "Time's Up!";
-    endTitle.textContent = completed ? "Grammar Master!" : "Round Complete";
-    summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Best Streak: ${bestStreak} · Distance: ${Math.floor(distance)} m`;
+    if (completed) {
+      endBadge.textContent = "Survival Complete!";
+      endTitle.textContent = "Grammar Master!";
+    } else if (reason) {
+      endBadge.textContent = "Game Over";
+      endTitle.textContent = reason;
+    } else {
+      endBadge.textContent = "Time's Up!";
+      endTitle.textContent = "You Survived!";
+    }
+    summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Mistakes: ${mistakes} / ${MAX_MISTAKES} · Best Streak: ${bestStreak} · Distance: ${Math.floor(distance)} m`;
     gameOverOverlay.classList.remove("is-hidden");
   }
 
@@ -488,6 +512,7 @@
     score = 0;
     streak = 0;
     bestStreak = 0;
+    mistakes = 0;
     correctCount = 0;
     answeredCount = 0;
     pairIndex = 0;
@@ -511,11 +536,12 @@
     streakPill.hidden = false;
     difficultyPill.hidden = false;
     livesPill.hidden = false;
+    mistakesPill.hidden = false;
     distancePill.hidden = false;
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 15 · Multi-Gate Collision";
+    phaseLabel.textContent = "Phase 16 · Survival";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -523,6 +549,7 @@
     streakValue.textContent = "0";
     difficultyValue.textContent = "1.0x";
     livesValue.textContent = "3";
+    mistakesValue.textContent = `0 / ${MAX_MISTAKES}`;
     distanceValue.textContent = "0 m";
 
     loadSentencePair(pairIndex);
@@ -563,11 +590,12 @@
     streakPill.hidden = true;
     difficultyPill.hidden = true;
     livesPill.hidden = true;
+    mistakesPill.hidden = true;
     distancePill.hidden = true;
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 15 · Multi-Gate Collision";
+    phaseLabel.textContent = "Phase 16 · Survival";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
