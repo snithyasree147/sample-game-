@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grammar Runner — Level 1: Grammar Basics</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <div class="game-viewport" id="gameViewport" aria-label="Grammar Runner game screen">
+      <!-- Sky & decorative clouds -->
+      <div class="sky">
+        <div class="sun" aria-hidden="true"></div>
+        <div class="cloud cloud-1" aria-hidden="true"></div>
+        <div class="cloud cloud-2" aria-hidden="true"></div>
+        <div class="cloud cloud-3" aria-hidden="true"></div>
+      </div>
+
+      <!-- Distant rolling hills -->
+      <div class="hills" aria-hidden="true">
+        <div class="hill hill-left"></div>
+        <div class="hill hill-center"></div>
+        <div class="hill hill-right"></div>
+      </div>
+
+      <!-- Compact HUD (shown clearly once started, dimmed behind intro) -->
+      <header class="hud" id="hud" aria-label="Game status">
+        <div class="hud-pill">
+          <span class="hud-label">Level</span>
+          <span class="hud-value">1 · Grammar Basics</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Phase</span>
+          <span class="hud-value" id="phaseLabel">Phase 1 · Intro</span>
+        </div>
+        <button type="button" class="hud-reset" id="resetBtn" hidden>Back to Title</button>
+      </header>
+
+      <!-- Runner track & world stage -->
+      <div class="world">
+        <div class="grass-left" aria-hidden="true"></div>
+        <div class="grass-right" aria-hidden="true"></div>
+
+        <div class="track" aria-hidden="true">
+          <div class="lane-divider"></div>
+          <div class="track-stripes" id="trackStripes"></div>
+        </div>
+
+        <!-- Two Grammar Gates -->
+        <section class="gates-row" aria-label="Grammar gates">
+          <div class="gate gate-left" id="gateLeft" role="button" tabindex="0" aria-label="Left grammar gate: Noun">
+            <div class="gate-arch">
+              <div class="gate-sign">
+                <span class="gate-tag">Gate A</span>
+                <span class="gate-word">Noun</span>
+              </div>
+              <div class="gate-pillars">
+                <span class="pillar"></span>
+                <span class="pillar"></span>
+              </div>
+            </div>
+            <div class="gate-glow"></div>
+          </div>
+
+          <div class="gate gate-right" id="gateRight" role="button" tabindex="0" aria-label="Right grammar gate: Verb">
+            <div class="gate-arch">
+              <div class="gate-sign">
+                <span class="gate-tag">Gate B</span>
+                <span class="gate-word">Verb</span>
+              </div>
+              <div class="gate-pillars">
+                <span class="pillar"></span>
+                <span class="pillar"></span>
+              </div>
+            </div>
+            <div class="gate-glow"></div>
+          </div>
+        </section>
+
+        <!-- Player Character -->
+        <div class="player lane-center" id="player" aria-label="Player character">
+          <div class="player-shadow" aria-hidden="true"></div>
+          <div class="player-sprite" aria-hidden="true">
+            <svg viewBox="0 0 120 150" width="96" height="120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Backpack -->
+              <rect x="28" y="64" width="20" height="36" rx="8" fill="#f59e0b" stroke="#78350f" stroke-width="3" />
+              <!-- Legs -->
+              <g class="leg-left">
+                <rect x="44" y="102" width="14" height="34" rx="7" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="3" />
+                <ellipse cx="51" cy="138" rx="11" ry="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" />
+              </g>
+              <g class="leg-right">
+                <rect x="64" y="102" width="14" height="34" rx="7" fill="#2563eb" stroke="#1e3a8a" stroke-width="3" />
+                <ellipse cx="71" cy="138" rx="11" ry="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" />
+              </g>
+              <!-- Torso / Jersey -->
+              <path d="M40 62 Q60 54 80 62 L84 104 Q60 112 36 104 Z" fill="#10b981" stroke="#065f46" stroke-width="3" />
+              <text x="60" y="90" text-anchor="middle" font-size="18" font-weight="800" fill="#ecfdf5" font-family="system-ui, sans-serif">A+</text>
+              <!-- Arms -->
+              <rect x="24" y="66" width="13" height="30" rx="6.5" fill="#fde68a" stroke="#92400e" stroke-width="2.5" transform="rotate(14 30 66)" />
+              <rect x="83" y="66" width="13" height="30" rx="6.5" fill="#fde68a" stroke="#92400e" stroke-width="2.5" transform="rotate(-14 89 66)" />
+              <!-- Head -->
+              <circle cx="60" cy="36" r="22" fill="#fde68a" stroke="#92400e" stroke-width="3" />
+              <!-- Cap / Visor -->
+              <path d="M38 30 Q60 8 82 30 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3" />
+              <rect x="35" y="26" width="50" height="8" rx="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" />
+              <!-- Eyes & Smile -->
+              <circle cx="52" cy="39" r="3" fill="#1f2937" />
+              <circle cx="68" cy="39" r="3" fill="#1f2937" />
+              <path d="M53 47 Q60 53 67 47" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle bottom hint when started -->
+      <div class="controls-hint" id="controlsHint" hidden>
+        Use <strong>← / →</strong> keys (or <strong>A / D</strong>) or click a gate to move the runner.
+      </div>
+
+      <!-- Intro Overlay: Game Title & Start Button -->
+      <section class="intro-overlay" id="introOverlay" aria-label="Game introduction">
+        <div class="intro-card">
+          <p class="intro-badge">Level 1 · Grammar Basics</p>
+          <h1 class="game-title">Grammar Runner</h1>
+          <p class="game-subtitle">
+            Run down the track and choose the right grammar gate!
+          </p>
+          <button type="button" class="start-btn" id="startBtn">
+            Start Game
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
