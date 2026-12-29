@@ -29,6 +29,7 @@
   const obstaclesLayer = document.getElementById("obstaclesLayer");
   const controlsHint = document.getElementById("controlsHint");
   const player = document.getElementById("player");
+  const gatesRow = document.querySelector(".gates-row");
   const gateLeft = document.getElementById("gateLeft");
   const gateCenter = document.getElementById("gateCenter");
   const gateRight = document.getElementById("gateRight");
@@ -214,6 +215,7 @@
   let distance = 0;
   let timeLeft = ROUND_DURATION;
   let difficulty = 1;
+  let gatePhase = 0;
   let lives = 3;
   let spawnTimer = 0;
   let hitCooldown = 0;
@@ -267,9 +269,16 @@
       obs.el.style.top = `${obs.y.toFixed(1)}%`;
       obs.el.style.setProperty("--obs-scale", scale.toFixed(2));
 
-      // Simple collision check when obstacle passes player zone
-      if (!obs.hit && hitCooldown <= 0 && obs.y >= 74 && obs.y <= 90) {
-        if (Math.abs(obs.x - playerX) < 10) {
+      // Real sprite bounding-box collision check
+      const playerRect = player.getBoundingClientRect();
+      const obsRect = obs.el.getBoundingClientRect();
+      const overlaps =
+        playerRect.left + 18 < obsRect.right &&
+        playerRect.right - 18 > obsRect.left &&
+        playerRect.top + 36 < obsRect.bottom &&
+        playerRect.bottom - 8 > obsRect.top;
+
+      if (!obs.hit && hitCooldown <= 0 && overlaps) {
           obs.hit = true;
           hitCooldown = 1.0;
           lives = Math.max(0, lives - 1);
@@ -295,7 +304,6 @@
               feedbackToast.hidden = true;
             }
           }, 1100);
-        }
       }
 
       if (obs.y > 108) {
@@ -375,6 +383,11 @@
       playerX = Math.max(MIN_X, Math.min(MAX_X, playerX + direction * MOVE_SPEED * dt));
     }
 
+    // Move the grammar gates smoothly across the screen
+    gatePhase += dt * (1.1 + (difficulty - 1) * 0.65);
+    const gateOffset = Math.sin(gatePhase) * 34; // px horizontal sway
+    gatesRow.style.transform = `translateX(calc(-50% + ${gateOffset.toFixed(1)}px))`;
+
     updateObstacles(dt);
     renderPlayer(direction * 7);
     rafId = window.requestAnimationFrame(gameLoop);
@@ -429,7 +442,9 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 9 · Tense Challenges";
+    phaseLabel.textContent = "Phase 10 · Moving Gates";
+    gatesRow.style.transform = "translateX(-50%)";
+    gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
     scoreValue.textContent = "0";
     difficultyValue.textContent = "1.0x";
@@ -477,7 +492,9 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 9 · Tense Challenges";
+    phaseLabel.textContent = "Phase 10 · Moving Gates";
+    gatesRow.style.transform = "translateX(-50%)";
+    gatePhase = 0;
     renderPlayer(0);
   }
 

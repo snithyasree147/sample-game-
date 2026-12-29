@@ -276,6 +276,7 @@ body {
   justify-content: space-between;
   gap: 20px;
   z-index: 5;
+  will-change: transform;
 }
 
 .gate {
