@@ -315,11 +315,11 @@
       createObstacle(laneX, "barrier");
     }
 
-    // Occasional second hazard on a different lane (always leaves at least 1 lane open)
-    if (difficulty >= 1.25 && Math.random() < 0.4) {
+    // Frequent second hazard on a different lane (always leaves at least 1 lane open)
+    if (Math.random() < (difficulty >= 1.2 ? 0.6 : 0.35)) {
       const otherLanes = OBSTACLE_LANES.filter((_, idx) => idx !== laneIndex);
       const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
-      createObstacle(secondLane, "cone");
+      createObstacle(secondLane, Math.random() < 0.5 ? "cone" : "drifter");
     }
   }
 
@@ -485,9 +485,9 @@
       playerX = Math.max(MIN_X, Math.min(MAX_X, playerX + direction * MOVE_SPEED * dt));
     }
 
-    // Move the grammar gates smoothly across the screen
-    gatePhase += dt * (1.1 + (difficulty - 1) * 0.65);
-    const gateOffset = Math.sin(gatePhase) * 34; // px horizontal sway
+    // Move the grammar gates faster across the screen
+    gatePhase += dt * (1.85 + (difficulty - 1) * 0.9);
+    const gateOffset = Math.sin(gatePhase) * 46; // px horizontal sway
     gatesRow.style.transform = `translateX(calc(-50% + ${gateOffset.toFixed(1)}px))`;
 
     updateObstacles(dt);
@@ -557,7 +557,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 17 · Final Test";
+    phaseLabel.textContent = "Phase 18 · Ultimate Obstacles";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -611,7 +611,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 17 · Final Test";
+    phaseLabel.textContent = "Phase 18 · Ultimate Obstacles";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
