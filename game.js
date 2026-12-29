@@ -515,7 +515,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 14 · Fast Challenge";
+    phaseLabel.textContent = "Phase 15 · Multi-Gate Collision";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -567,7 +567,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 14 · Fast Challenge";
+    phaseLabel.textContent = "Phase 15 · Multi-Gate Collision";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
@@ -591,6 +591,28 @@
     });
   });
 
+  function checkGateCollision() {
+    const playerRect = player.getBoundingClientRect();
+    let bestSide = null;
+    let bestOverlap = 0;
+
+    GATE_KEYS.forEach((side) => {
+      const gateRect = GATE_MAP[side].el.getBoundingClientRect();
+      const overlapX = Math.max(
+        0,
+        Math.min(playerRect.right, gateRect.right) - Math.max(playerRect.left, gateRect.left)
+      );
+      if (overlapX > bestOverlap) {
+        bestOverlap = overlapX;
+        bestSide = side;
+      }
+    });
+
+    if (bestSide && bestOverlap > 12) {
+      selectGate(bestSide);
+    }
+  }
+
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
 
@@ -611,6 +633,9 @@
     } else if (event.key === "ArrowDown" || key === "s") {
       event.preventDefault();
       targetX = CENTER_X;
+    } else if (event.key === "ArrowUp" || key === "w") {
+      event.preventDefault();
+      checkGateCollision();
     } else if (key === "1") {
       event.preventDefault();
       selectGate("left");
@@ -622,8 +647,7 @@
       selectGate("right");
     } else if (key === "enter" || key === " ") {
       event.preventDefault();
-      const lane = getLaneName(playerX).toLowerCase();
-      selectGate(lane);
+      checkGateCollision();
     }
   });
 
