@@ -230,26 +230,50 @@
     hitCooldown = 0;
   }
 
-  function spawnObstacle() {
-    const laneX = OBSTACLE_LANES[Math.floor(Math.random() * OBSTACLE_LANES.length)];
+  function createObstacle(laneX, type) {
     const el = document.createElement("div");
-    el.className = "obstacle";
+    el.className = `obstacle obstacle-${type}`;
     el.style.left = `${laneX}%`;
     el.style.top = "36%";
     el.style.setProperty("--obs-scale", "0.55");
     obstaclesLayer.appendChild(el);
 
+    const baseSpeed = type === "cone" ? 40 : type === "drifter" ? 30 : 32;
     obstacles.push({
       el,
+      type,
+      baseX: laneX,
       x: laneX,
       y: 36, // percent inside .world (36% near gates -> 105% off bottom)
-      speed: 32 * difficulty,
+      speed: baseSpeed * difficulty,
+      driftPhase: Math.random() * Math.PI * 2,
       hit: false,
     });
   }
 
+  function spawnObstacle() {
+    const roll = Math.random();
+    const laneIndex = Math.floor(Math.random() * OBSTACLE_LANES.length);
+    const laneX = OBSTACLE_LANES[laneIndex];
+
+    if (roll < 0.35) {
+      createObstacle(laneX, "cone");
+    } else if (roll < 0.65) {
+      createObstacle(laneX, "drifter");
+    } else {
+      createObstacle(laneX, "barrier");
+    }
+
+    // Occasional second hazard on a different lane (always leaves at least 1 lane open)
+    if (difficulty >= 1.25 && Math.random() < 0.4) {
+      const otherLanes = OBSTACLE_LANES.filter((_, idx) => idx !== laneIndex);
+      const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
+      createObstacle(secondLane, "cone");
+    }
+  }
+
   function updateObstacles(dt) {
-    const currentInterval = Math.max(0.95, BASE_OBSTACLE_INTERVAL / difficulty);
+    const currentInterval = Math.max(0.85, BASE_OBSTACLE_INTERVAL / difficulty);
     spawnTimer += dt;
     if (spawnTimer >= currentInterval) {
       spawnTimer = 0;
@@ -263,6 +287,11 @@
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const obs = obstacles[i];
       obs.y += obs.speed * dt;
+      if (obs.type === "drifter") {
+        obs.driftPhase += dt * 3.1;
+        obs.x = Math.max(MIN_X, Math.min(MAX_X, obs.baseX + Math.sin(obs.driftPhase) * 11));
+        obs.el.style.left = `${obs.x.toFixed(1)}%`;
+      }
       const progress = Math.max(0, Math.min(1, (obs.y - 36) / 64));
       const scale = 0.55 + progress * 0.65;
 
@@ -442,7 +471,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 10 · Moving Gates";
+    phaseLabel.textContent = "Phase 11 · Hazards";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -492,7 +521,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 10 · Moving Gates";
+    phaseLabel.textContent = "Phase 11 · Hazards";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);

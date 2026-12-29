@@ -542,6 +542,34 @@ body {
   will-change: left, top, transform;
 }
 
+.obstacle.obstacle-cone {
+  width: 36px;
+  height: 42px;
+  border-radius: 4px 4px 10px 10px;
+  clip-path: polygon(50% 0%, 92% 100%, 8% 100%);
+  background: repeating-linear-gradient(
+    180deg,
+    #ef4444,
+    #ef4444 10px,
+    #ffffff 10px,
+    #ffffff 16px
+  );
+  border: none;
+}
+
+.obstacle.obstacle-drifter {
+  width: 60px;
+  height: 34px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #a855f7,
+    #a855f7 10px,
+    #fef08a 10px,
+    #fef08a 18px
+  );
+  border: 3px solid #581c87;
+}
+
 .player.is-hit .player-sprite {
   animation: playerHit 0.35s ease 2;
 }
