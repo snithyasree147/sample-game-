@@ -2,16 +2,71 @@
   const viewport = document.getElementById("gameViewport");
   const introOverlay = document.getElementById("introOverlay");
   const startBtn = document.getElementById("startBtn");
+  const nextPairBtn = document.getElementById("nextPairBtn");
   const resetBtn = document.getElementById("resetBtn");
   const phaseLabel = document.getElementById("phaseLabel");
   const distancePill = document.getElementById("distancePill");
   const distanceValue = document.getElementById("distanceValue");
   const lanePill = document.getElementById("lanePill");
   const laneValue = document.getElementById("laneValue");
+  const gatePrompt = document.getElementById("gatePrompt");
   const controlsHint = document.getElementById("controlsHint");
   const player = document.getElementById("player");
   const gateLeft = document.getElementById("gateLeft");
   const gateRight = document.getElementById("gateRight");
+  const gateLeftText = document.getElementById("gateLeftText");
+  const gateRightText = document.getElementById("gateRightText");
+
+  const SENTENCE_PAIRS = [
+    {
+      correct: "She goes to school.",
+      incorrect: "She go to school.",
+    },
+    {
+      correct: "I ate an apple.",
+      incorrect: "I ate a apple.",
+    },
+    {
+      correct: "They are playing outside.",
+      incorrect: "They is playing outside.",
+    },
+    {
+      correct: "He has two dogs.",
+      incorrect: "He have two dogs.",
+    },
+    {
+      correct: "We went to the park.",
+      incorrect: "We goed to the park.",
+    },
+    {
+      correct: "The cat sleeps on the bed.",
+      incorrect: "The cat sleep on the bed.",
+    },
+  ];
+
+  let pairIndex = 0;
+  let correctSide = "left";
+
+  function loadSentencePair(index) {
+    const pair = SENTENCE_PAIRS[index % SENTENCE_PAIRS.length];
+    const putCorrectOnLeft = Math.random() < 0.5;
+    correctSide = putCorrectOnLeft ? "left" : "right";
+
+    const leftSentence = putCorrectOnLeft ? pair.correct : pair.incorrect;
+    const rightSentence = putCorrectOnLeft ? pair.incorrect : pair.correct;
+
+    gateLeftText.textContent = leftSentence;
+    gateRightText.textContent = rightSentence;
+    gateLeft.dataset.correct = String(putCorrectOnLeft);
+    gateRight.dataset.correct = String(!putCorrectOnLeft);
+    gateLeft.setAttribute("aria-label", `Left grammar gate: ${leftSentence}`);
+    gateRight.setAttribute("aria-label", `Right grammar gate: ${rightSentence}`);
+  }
+
+  function showNextPair() {
+    pairIndex = (pairIndex + 1) % SENTENCE_PAIRS.length;
+    loadSentencePair(pairIndex);
+  }
 
   const MIN_X = 24;
   const MAX_X = 76;
@@ -96,13 +151,16 @@
 
     viewport.classList.add("is-running");
     introOverlay.classList.add("is-hidden");
+    nextPairBtn.hidden = false;
     resetBtn.hidden = false;
     distancePill.hidden = false;
     lanePill.hidden = false;
+    gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 2 · Running";
+    phaseLabel.textContent = "Phase 3 · Grammar Gates";
     distanceValue.textContent = "0 m";
 
+    loadSentencePair(pairIndex);
     renderPlayer(0);
     rafId = window.requestAnimationFrame(gameLoop);
   }
@@ -121,15 +179,18 @@
 
     viewport.classList.remove("is-running");
     introOverlay.classList.remove("is-hidden");
+    nextPairBtn.hidden = true;
     resetBtn.hidden = true;
     distancePill.hidden = true;
     lanePill.hidden = true;
+    gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 2 · Movement";
+    phaseLabel.textContent = "Phase 3 · Grammar Gates";
     renderPlayer(0);
   }
 
   startBtn.addEventListener("click", startGame);
+  nextPairBtn.addEventListener("click", showNextPair);
   resetBtn.addEventListener("click", resetToIntro);
 
   gateLeft.addEventListener("click", () => {

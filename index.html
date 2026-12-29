@@ -32,7 +32,7 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 2 · Movement</span>
+          <span class="hud-value" id="phaseLabel">Phase 3 · Grammar Gates</span>
         </div>
         <div class="hud-pill" id="distancePill" hidden>
           <span class="hud-label">Distance</span>
@@ -42,6 +42,7 @@
           <span class="hud-label">Lane</span>
           <span class="hud-value" id="laneValue">Center</span>
         </div>
+        <button type="button" class="hud-reset" id="nextPairBtn" hidden>Next Pair</button>
         <button type="button" class="hud-reset" id="resetBtn" hidden>Back to Title</button>
       </header>
 
@@ -55,13 +56,18 @@
           <div class="track-stripes" id="trackStripes"></div>
         </div>
 
+        <!-- Gate prompt banner -->
+        <div class="gate-prompt" id="gatePrompt" hidden>
+          Run through the gate with the <strong>correct sentence</strong>!
+        </div>
+
         <!-- Two Grammar Gates -->
         <section class="gates-row" aria-label="Grammar gates">
-          <div class="gate gate-left" id="gateLeft" role="button" tabindex="0" aria-label="Left grammar gate: Noun">
+          <div class="gate gate-left" id="gateLeft" role="button" tabindex="0" aria-label="Left grammar gate">
             <div class="gate-arch">
               <div class="gate-sign">
                 <span class="gate-tag">Gate A</span>
-                <span class="gate-word">Noun</span>
+                <span class="gate-word" id="gateLeftText">She goes to school.</span>
               </div>
               <div class="gate-pillars">
                 <span class="pillar"></span>
@@ -71,11 +77,11 @@
             <div class="gate-glow"></div>
           </div>
 
-          <div class="gate gate-right" id="gateRight" role="button" tabindex="0" aria-label="Right grammar gate: Verb">
+          <div class="gate gate-right" id="gateRight" role="button" tabindex="0" aria-label="Right grammar gate">
             <div class="gate-arch">
               <div class="gate-sign">
                 <span class="gate-tag">Gate B</span>
-                <span class="gate-word">Verb</span>
+                <span class="gate-word" id="gateRightText">She go to school.</span>
               </div>
               <div class="gate-pillars">
                 <span class="pillar"></span>

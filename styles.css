@@ -242,21 +242,36 @@ body {
 }
 
 /* Two Grammar Gates */
-.gates-row {
+.gate-prompt {
   position: absolute;
-  top: 12%;
+  top: 2%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(68%, 620px);
+  z-index: 15;
+  background: rgba(15, 23, 42, 0.8);
+  color: #f8fafc;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+
+.gates-row {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(82%, 760px);
   display: flex;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
   z-index: 5;
 }
 
 .gate {
   position: relative;
-  width: 44%;
+  width: 47%;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
   outline: none;
@@ -305,10 +320,15 @@ body {
 
 .gate-word {
   display: block;
-  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  margin-top: 2px;
+  font-size: clamp(0.92rem, 1.8vw, 1.15rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  margin-top: 4px;
+  min-height: 2.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .gate-pillars {
