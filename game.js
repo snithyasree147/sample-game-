@@ -7,12 +7,15 @@
   const phaseLabel = document.getElementById("phaseLabel");
   const scorePill = document.getElementById("scorePill");
   const scoreValue = document.getElementById("scoreValue");
+  const livesPill = document.getElementById("livesPill");
+  const livesValue = document.getElementById("livesValue");
   const distancePill = document.getElementById("distancePill");
   const distanceValue = document.getElementById("distanceValue");
   const lanePill = document.getElementById("lanePill");
   const laneValue = document.getElementById("laneValue");
   const gatePrompt = document.getElementById("gatePrompt");
   const feedbackToast = document.getElementById("feedbackToast");
+  const obstaclesLayer = document.getElementById("obstaclesLayer");
   const controlsHint = document.getElementById("controlsHint");
   const player = document.getElementById("player");
   const gateLeft = document.getElementById("gateLeft");
@@ -140,13 +143,102 @@
   const CENTER_X = 50;
   const MOVE_SPEED = 62; // percent of track width per second
   const RUN_SPEED = 8.5; // meters per second
+  const OBSTACLE_LANES = [32, 50, 68];
+  const OBSTACLE_INTERVAL = 2.1; // seconds between spawns
 
   let started = false;
   let playerX = CENTER_X;
   let targetX = null;
   let distance = 0;
+  let lives = 3;
+  let spawnTimer = 0;
+  let hitCooldown = 0;
+  let obstacles = [];
   let lastFrameTime = 0;
   let rafId = null;
+
+  function clearObstacles() {
+    obstacles.forEach((obs) => obs.el.remove());
+    obstacles = [];
+    spawnTimer = 0;
+    hitCooldown = 0;
+  }
+
+  function spawnObstacle() {
+    const laneX = OBSTACLE_LANES[Math.floor(Math.random() * OBSTACLE_LANES.length)];
+    const el = document.createElement("div");
+    el.className = "obstacle";
+    el.style.left = `${laneX}%`;
+    el.style.top = "36%";
+    el.style.setProperty("--obs-scale", "0.55");
+    obstaclesLayer.appendChild(el);
+
+    obstacles.push({
+      el,
+      x: laneX,
+      y: 36, // percent inside .world (36% near gates -> 105% off bottom)
+      speed: 32,
+      hit: false,
+    });
+  }
+
+  function updateObstacles(dt) {
+    spawnTimer += dt;
+    if (spawnTimer >= OBSTACLE_INTERVAL) {
+      spawnTimer = 0;
+      spawnObstacle();
+    }
+
+    if (hitCooldown > 0) {
+      hitCooldown = Math.max(0, hitCooldown - dt);
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const obs = obstacles[i];
+      obs.y += obs.speed * dt;
+      const progress = Math.max(0, Math.min(1, (obs.y - 36) / 64));
+      const scale = 0.55 + progress * 0.65;
+
+      obs.el.style.top = `${obs.y.toFixed(1)}%`;
+      obs.el.style.setProperty("--obs-scale", scale.toFixed(2));
+
+      // Simple collision check when obstacle passes player zone
+      if (!obs.hit && hitCooldown <= 0 && obs.y >= 74 && obs.y <= 90) {
+        if (Math.abs(obs.x - playerX) < 10) {
+          obs.hit = true;
+          hitCooldown = 1.0;
+          lives = Math.max(0, lives - 1);
+          livesValue.textContent = String(lives);
+          player.classList.remove("is-hit");
+          void player.offsetWidth;
+          player.classList.add("is-hit");
+
+          feedbackToast.textContent =
+            lives > 0
+              ? `Ouch! Watch the obstacles! Lives left: ${lives}`
+              : "Out of lives! Resetting lives to 3 — keep running!";
+          feedbackToast.className = "feedback-toast is-wrong";
+          feedbackToast.hidden = false;
+
+          if (lives === 0) {
+            lives = 3;
+            livesValue.textContent = "3";
+          }
+
+          window.setTimeout(() => {
+            if (started && !answerLocked) {
+              feedbackToast.hidden = true;
+            }
+          }, 1100);
+        }
+      }
+
+      if (obs.y > 108) {
+        obs.el.remove();
+        obstacles.splice(i, 1);
+      }
+    }
+  }
 
   const keys = {
     left: false,
@@ -202,6 +294,7 @@
       playerX = Math.max(MIN_X, Math.min(MAX_X, playerX + direction * MOVE_SPEED * dt));
     }
 
+    updateObstacles(dt);
     renderPlayer(direction * 7);
     rafId = window.requestAnimationFrame(gameLoop);
   }
@@ -213,6 +306,8 @@
     targetX = null;
     distance = 0;
     score = 0;
+    lives = 3;
+    clearObstacles();
     lastFrameTime = 0;
     keys.left = false;
     keys.right = false;
@@ -222,12 +317,14 @@
     nextPairBtn.hidden = false;
     resetBtn.hidden = false;
     scorePill.hidden = false;
+    livesPill.hidden = false;
     distancePill.hidden = false;
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 5 · Simple Present";
+    phaseLabel.textContent = "Phase 6 · Obstacles";
     scoreValue.textContent = "0";
+    livesValue.textContent = "3";
     distanceValue.textContent = "0 m";
 
     loadSentencePair(pairIndex);
@@ -238,6 +335,7 @@
   function resetToIntro() {
     started = false;
     clearFeedback();
+    clearObstacles();
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;
@@ -248,17 +346,19 @@
     targetX = null;
     distance = 0;
     score = 0;
+    lives = 3;
 
     viewport.classList.remove("is-running");
     introOverlay.classList.remove("is-hidden");
     nextPairBtn.hidden = true;
     resetBtn.hidden = true;
     scorePill.hidden = true;
+    livesPill.hidden = true;
     distancePill.hidden = true;
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 5 · Simple Present";
+    phaseLabel.textContent = "Phase 6 · Obstacles";
     renderPlayer(0);
   }
 

@@ -32,11 +32,15 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 5 · Simple Present</span>
+          <span class="hud-value" id="phaseLabel">Phase 6 · Obstacles</span>
         </div>
         <div class="hud-pill" id="scorePill" hidden>
           <span class="hud-label">Score</span>
           <span class="hud-value" id="scoreValue">0</span>
+        </div>
+        <div class="hud-pill" id="livesPill" hidden>
+          <span class="hud-label">Lives</span>
+          <span class="hud-value" id="livesValue">3</span>
         </div>
         <div class="hud-pill" id="distancePill" hidden>
           <span class="hud-label">Distance</span>
@@ -99,6 +103,9 @@
           </div>
         </section>
 
+        <!-- Moving Obstacles Layer -->
+        <div class="obstacles-layer" id="obstaclesLayer" aria-hidden="true"></div>
+
         <!-- Player Character -->
         <div class="player lane-center" id="player" aria-label="Player character">
           <div class="player-shadow" aria-hidden="true"></div>
@@ -146,7 +153,7 @@
           <p class="intro-badge">Level 2 · Grammar Challenge</p>
           <h1 class="game-title">Grammar Runner</h1>
           <p class="game-subtitle">
-            Phase 5: Simple Present Tense — choose the correct sentence gate!
+            Phase 6: Dodge moving obstacles while choosing the right Simple Present tense gate!
           </p>
           <button type="button" class="start-btn" id="startBtn">
             Start Level 2
