@@ -5,6 +5,12 @@
   const endBadge = document.getElementById("endBadge");
   const endTitle = document.getElementById("endTitle");
   const summaryText = document.getElementById("summaryText");
+  const resTotalScore = document.getElementById("resTotalScore");
+  const resCorrect = document.getElementById("resCorrect");
+  const resIncorrect = document.getElementById("resIncorrect");
+  const resAccuracy = document.getElementById("resAccuracy");
+  const resBestStreak = document.getElementById("resBestStreak");
+  const resDistance = document.getElementById("resDistance");
   const startBtn = document.getElementById("startBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
   const nextPairBtn = document.getElementById("nextPairBtn");
@@ -142,6 +148,7 @@
   let bestStreak = 0;
   let mistakes = 0;
   let correctCount = 0;
+  let incorrectCount = 0;
   let answeredCount = 0;
   let answerLocked = false;
   let feedbackTimer = null;
@@ -224,6 +231,7 @@
     } else {
       streak = 0;
       mistakes += 1;
+      incorrectCount += 1;
       score = Math.max(0, score - WRONG_PENALTY);
       scoreValue.textContent = String(score);
       streakValue.textContent = "0";
@@ -515,7 +523,24 @@
       endBadge.textContent = "Time's Up!";
       endTitle.textContent = "You Survived!";
     }
-    summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Mistakes: ${mistakes} / ${MAX_MISTAKES} · Best Streak: ${bestStreak} · Distance: ${Math.floor(distance)} m`;
+    const totalAnswered = correctCount + incorrectCount;
+    const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+    const distanceBonus = Math.floor(distance / 10);
+    const totalScore = score + distanceBonus;
+
+    resTotalScore.textContent = String(totalScore);
+    resCorrect.textContent = String(correctCount);
+    resIncorrect.textContent = String(incorrectCount);
+    resAccuracy.textContent = `${accuracy}%`;
+    resBestStreak.textContent = String(bestStreak);
+    resDistance.textContent = `${Math.floor(distance)} m`;
+
+    let rank = "Keep Practicing";
+    if (accuracy >= 90 && totalScore >= 200) rank = "Ultimate Champion";
+    else if (accuracy >= 70) rank = "Grammar Master";
+    else if (accuracy >= 50) rank = "Great Runner";
+
+    summaryText.textContent = `Rank: ${rank} (Grammar: ${score} pts + Distance Bonus: +${distanceBonus} pts)`;
     gameOverOverlay.classList.remove("is-hidden");
   }
 
@@ -530,6 +555,7 @@
     bestStreak = 0;
     mistakes = 0;
     correctCount = 0;
+    incorrectCount = 0;
     answeredCount = 0;
     pairIndex = 0;
     timeLeft = ROUND_DURATION;
@@ -557,7 +583,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 18 · Ultimate Obstacles";
+    phaseLabel.textContent = "Phase 19 · Final Results";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -611,7 +637,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 18 · Ultimate Obstacles";
+    phaseLabel.textContent = "Phase 19 · Final Results";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);

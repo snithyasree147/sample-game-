@@ -652,6 +652,52 @@ body {
   color: var(--text-muted);
 }
 
+.results-card {
+  width: min(100%, 480px);
+}
+
+.results-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.result-item {
+  background: #f1f5f9;
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  border: 1px solid #cbd5e1;
+}
+
+.result-item.is-good {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.result-item.is-bad {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.result-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+}
+
+.result-value {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: #0f172a;
+}
+
 .start-btn {
   margin-top: 22px;
   border: none;

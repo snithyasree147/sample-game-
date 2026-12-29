@@ -32,7 +32,7 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 18 · Ultimate Obstacles</span>
+          <span class="hud-value" id="phaseLabel">Phase 19 · Final Results</span>
         </div>
         <div class="hud-pill" id="questionPill" hidden>
           <span class="hud-label">Question</span>
@@ -181,13 +181,39 @@
         <strong>← / →</strong> to move · Click a gate or press <strong>1 / 2 / 3</strong> (or <strong>Enter</strong>) to select.
       </div>
 
-      <!-- Level 2 Completion / Time's Up Overlay -->
-      <section class="intro-overlay is-hidden" id="gameOverOverlay" aria-label="Level completion summary">
-        <div class="intro-card">
-          <p class="intro-badge" id="endBadge">Level 2 Complete!</p>
-          <h2 class="game-title" id="endTitle">Awesome Job!</h2>
+      <!-- Final Score and Results Overlay -->
+      <section class="intro-overlay is-hidden" id="gameOverOverlay" aria-label="Final score and results">
+        <div class="intro-card results-card">
+          <p class="intro-badge" id="endBadge">Level 5 Complete!</p>
+          <h2 class="game-title" id="endTitle">Ultimate Grammar Champion!</h2>
+          <div class="results-grid" id="resultsGrid">
+            <div class="result-item">
+              <span class="result-label">Total Score</span>
+              <span class="result-value" id="resTotalScore">0</span>
+            </div>
+            <div class="result-item is-good">
+              <span class="result-label">Correct</span>
+              <span class="result-value" id="resCorrect">0</span>
+            </div>
+            <div class="result-item is-bad">
+              <span class="result-label">Incorrect</span>
+              <span class="result-value" id="resIncorrect">0</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Accuracy</span>
+              <span class="result-value" id="resAccuracy">0%</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Best Streak</span>
+              <span class="result-value" id="resBestStreak">0</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Distance</span>
+              <span class="result-value" id="resDistance">0 m</span>
+            </div>
+          </div>
           <p class="game-subtitle" id="summaryText">
-            Final Score: 0 · Correct: 0 / 10 · Distance: 0 m
+            Final Result: Ready to play again!
           </p>
           <button type="button" class="start-btn" id="playAgainBtn">
             Play Again
