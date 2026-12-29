@@ -32,7 +32,15 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 1 · Intro</span>
+          <span class="hud-value" id="phaseLabel">Phase 2 · Movement</span>
+        </div>
+        <div class="hud-pill" id="distancePill" hidden>
+          <span class="hud-label">Distance</span>
+          <span class="hud-value" id="distanceValue">0 m</span>
+        </div>
+        <div class="hud-pill" id="lanePill" hidden>
+          <span class="hud-label">Lane</span>
+          <span class="hud-value" id="laneValue">Center</span>
         </div>
         <button type="button" class="hud-reset" id="resetBtn" hidden>Back to Title</button>
       </header>
@@ -116,7 +124,7 @@
 
       <!-- Subtle bottom hint when started -->
       <div class="controls-hint" id="controlsHint" hidden>
-        Use <strong>← / →</strong> keys (or <strong>A / D</strong>) or click a gate to move the runner.
+        Hold <strong>← / →</strong> (or <strong>A / D</strong>) to run left &amp; right · Click a gate to steer toward it.
       </div>
 
       <!-- Intro Overlay: Game Title & Start Button -->

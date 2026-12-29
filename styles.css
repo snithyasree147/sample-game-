@@ -354,13 +354,9 @@ body {
   left: 50%;
   z-index: 10;
   transform: translateX(-50%);
-  transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
+  will-change: left, transform;
 }
-
-.player.lane-left { left: 32%; }
-.player.lane-center { left: 50%; }
-.player.lane-right { left: 68%; }
 
 .player-shadow {
   position: absolute;
@@ -376,11 +372,22 @@ body {
 
 .player-sprite {
   position: relative;
+  transform-origin: center bottom;
   animation: idleBob 1.1s ease-in-out infinite;
 }
 
 .is-running .player-sprite {
-  animation: runBounce 0.42s ease-in-out infinite;
+  animation: runBounce 0.38s ease-in-out infinite;
+}
+
+.is-running .leg-left {
+  transform-origin: 51px 104px;
+  animation: legSwingA 0.38s ease-in-out infinite;
+}
+
+.is-running .leg-right {
+  transform-origin: 71px 104px;
+  animation: legSwingB 0.38s ease-in-out infinite;
 }
 
 @keyframes idleBob {
@@ -389,8 +396,18 @@ body {
 }
 
 @keyframes runBounce {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes legSwingA {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes legSwingB {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
 }
 
 /* Controls hint */
