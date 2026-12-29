@@ -43,67 +43,83 @@
 
   const SENTENCE_PAIRS = [
     {
-      question: "SUBJECT-VERB AGREEMENT: Choose the correct sentence.",
+      question: "MIXED TENSE (Past Perfect): Choose the correct sentence.",
       options: [
-        { text: "Everyone in the class has submitted the essay.", correct: true },
-        { text: "Everyone in the class have submitted the essay.", correct: false },
-        { text: "Everyone in the class are submitting the essay.", correct: false },
+        { text: "By the time we arrived, the train had already left.", correct: true },
+        { text: "By the time we arrived, the train has already left.", correct: false },
+        { text: "By the time we arrive, the train had already left.", correct: false },
       ],
     },
     {
-      question: "SUBJECT-VERB AGREEMENT: Neither...nor rule.",
+      question: "CONDITIONALS: Choose the correct second conditional.",
       options: [
-        { text: "Neither the teacher nor the students were late.", correct: true },
-        { text: "Neither the teacher nor the students was late.", correct: false },
-        { text: "Neither the teacher nor the students is late.", correct: false },
+        { text: "If I were you, I would accept the scholarship.", correct: true },
+        { text: "If I was you, I will accept the scholarship.", correct: false },
+        { text: "If I were you, I will have accepted the scholarship.", correct: false },
       ],
     },
     {
-      question: "ARTICLES: Choose the sentence with the correct article.",
+      question: "ARTICLES: Choose the correct advanced article usage.",
       options: [
-        { text: "She is an honest leader at the university.", correct: true },
-        { text: "She is a honest leader at an university.", correct: false },
-        { text: "She is an honest leader at an university.", correct: false },
+        { text: "She plays the violin at an European music festival.", correct: false },
+        { text: "She plays the violin at a European music festival.", correct: true },
+        { text: "She plays a violin at an European music festival.", correct: false },
       ],
     },
     {
-      question: "ARTICLES: Choose the correct definite article usage.",
+      question: "PREPOSITIONS: Choose the correct phrasal preposition.",
       options: [
-        { text: "The Nile is the longest river in Africa.", correct: true },
-        { text: "A Nile is longest river in the Africa.", correct: false },
-        { text: "An Nile is the longest river in Africa.", correct: false },
+        { text: "The team succeeded in spite of the severe storm.", correct: true },
+        { text: "The team succeeded despite of the severe storm.", correct: false },
+        { text: "The team succeeded in spite from the severe storm.", correct: false },
       ],
     },
     {
-      question: "PREPOSITIONS: Choose the correct preposition.",
+      question: "SENTENCE CORRECTION (Countable): Choose the best sentence.",
       options: [
-        { text: "He is very interested in learning robotics.", correct: true },
-        { text: "He is very interested on learning robotics.", correct: false },
-        { text: "He is very interested at learning robotics.", correct: false },
+        { text: "There were fewer applicants than we expected.", correct: true },
+        { text: "There were less applicants than we expected.", correct: false },
+        { text: "There was fewer applicants than we expected.", correct: false },
       ],
     },
     {
-      question: "PREPOSITIONS: Choose the correct time & place usage.",
+      question: "SENTENCE CORRECTION (Parallelism): Choose the correct sentence.",
       options: [
-        { text: "The conference begins at 9 AM on Monday.", correct: true },
-        { text: "The conference begins on 9 AM at Monday.", correct: false },
-        { text: "The conference begins in 9 AM at Monday.", correct: false },
+        { text: "She enjoys reading, writing, and painting landscapes.", correct: true },
+        { text: "She enjoys reading, to write, and painting landscapes.", correct: false },
+        { text: "She enjoys to read, writing, and to paint landscapes.", correct: false },
       ],
     },
     {
-      question: "CONJUNCTIONS: Choose the correct sentence.",
+      question: "TENSES (Future Perfect): Choose the correct sentence.",
       options: [
-        { text: "Although it rained heavily, they continued the match.", correct: true },
-        { text: "Although it rained heavily, but they continued the match.", correct: false },
-        { text: "Because it rained heavily, so they continued the match.", correct: false },
+        { text: "By next June, he will have graduated from college.", correct: true },
+        { text: "By next June, he will graduated from college.", correct: false },
+        { text: "By next June, he has graduated from college.", correct: false },
       ],
     },
     {
-      question: "CONJUNCTIONS: Not only...but also.",
+      question: "PREPOSITIONS (Adjective + Preposition): Choose the correct one.",
       options: [
-        { text: "She not only sings well but also plays the piano.", correct: true },
-        { text: "She not only sings well and also plays the piano.", correct: false },
-        { text: "She not only sings well or also plays the piano.", correct: false },
+        { text: "The manager is responsible for reviewing all reports.", correct: true },
+        { text: "The manager is responsible of reviewing all reports.", correct: false },
+        { text: "The manager is responsible to reviewing all reports.", correct: false },
+      ],
+    },
+    {
+      question: "ARTICLES (Superlative & Unique): Choose the correct sentence.",
+      options: [
+        { text: "Honesty is the best policy in the long run.", correct: true },
+        { text: "The honesty is a best policy in long run.", correct: false },
+        { text: "An honesty is best policy in the long run.", correct: false },
+      ],
+    },
+    {
+      question: "SENTENCE CORRECTION (Agreement): Choose the correct sentence.",
+      options: [
+        { text: "Each of the participants receives a certificate.", correct: true },
+        { text: "Each of the participants receive a certificate.", correct: false },
+        { text: "Each of the participant receives a certificate.", correct: false },
       ],
     },
   ];
@@ -114,7 +130,7 @@
     right: { el: gateRight, textEl: gateRightText, x: 76 },
   };
   const GATE_KEYS = ["left", "center", "right"];
-  const POINTS_PER_CORRECT = 20;
+  const POINTS_PER_CORRECT = 25;
   const STREAK_BONUS = 5;
   const WRONG_PENALTY = 5;
   const MAX_MISTAKES = 3;
@@ -490,8 +506,8 @@
     keys.right = false;
     viewport.classList.remove("is-running");
     if (completed) {
-      endBadge.textContent = "Survival Complete!";
-      endTitle.textContent = "Grammar Master!";
+      endBadge.textContent = "Level 5 Complete!";
+      endTitle.textContent = "Ultimate Grammar Champion!";
     } else if (reason) {
       endBadge.textContent = "Game Over";
       endTitle.textContent = reason;
@@ -541,7 +557,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 16 · Survival";
+    phaseLabel.textContent = "Phase 17 · Final Test";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -595,7 +611,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 16 · Survival";
+    phaseLabel.textContent = "Phase 17 · Final Test";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
