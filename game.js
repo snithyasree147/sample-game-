@@ -13,6 +13,7 @@
   const resDistance = document.getElementById("resDistance");
   const startBtn = document.getElementById("startBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
+  const replayAllBtn = document.getElementById("replayAllBtn");
   const nextPairBtn = document.getElementById("nextPairBtn");
   const resetBtn = document.getElementById("resetBtn");
   const phaseLabel = document.getElementById("phaseLabel");
@@ -514,8 +515,8 @@
     keys.right = false;
     viewport.classList.remove("is-running");
     if (completed) {
-      endBadge.textContent = "Level 5 Complete!";
-      endTitle.textContent = "Ultimate Grammar Champion!";
+      endBadge.textContent = "Congratulations! You Won!";
+      endTitle.textContent = "Grammar Runner Champion!";
     } else if (reason) {
       endBadge.textContent = "Game Over";
       endTitle.textContent = reason;
@@ -583,7 +584,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 19 · Final Results";
+    phaseLabel.textContent = "Phase 20 · Game Complete";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -637,7 +638,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 19 · Final Results";
+    phaseLabel.textContent = "Phase 20 · Game Complete";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
@@ -645,6 +646,10 @@
 
   startBtn.addEventListener("click", startGame);
   playAgainBtn.addEventListener("click", startGame);
+  replayAllBtn.addEventListener("click", () => {
+    resetToIntro();
+    startGame();
+  });
   nextPairBtn.addEventListener("click", showNextPair);
   resetBtn.addEventListener("click", resetToIntro);
 

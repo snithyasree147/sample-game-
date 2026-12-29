@@ -32,7 +32,7 @@
         </div>
         <div class="hud-pill">
           <span class="hud-label">Phase</span>
-          <span class="hud-value" id="phaseLabel">Phase 19 · Final Results</span>
+          <span class="hud-value" id="phaseLabel">Phase 20 · Game Complete</span>
         </div>
         <div class="hud-pill" id="questionPill" hidden>
           <span class="hud-label">Question</span>
@@ -215,9 +215,14 @@
           <p class="game-subtitle" id="summaryText">
             Final Result: Ready to play again!
           </p>
-          <button type="button" class="start-btn" id="playAgainBtn">
-            Play Again
-          </button>
+          <div class="end-actions">
+            <button type="button" class="start-btn" id="playAgainBtn">
+              Restart Level
+            </button>
+            <button type="button" class="start-btn btn-secondary" id="replayAllBtn">
+              Replay All 5 Levels
+            </button>
+          </div>
         </div>
       </section>
 

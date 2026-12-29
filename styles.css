@@ -712,6 +712,22 @@ body {
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
+.end-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.start-btn.btn-secondary {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 6px 0 #1e3a8a, 0 12px 24px rgba(30, 58, 138, 0.35);
+}
+
+.start-btn.btn-secondary:hover {
+  box-shadow: 0 8px 0 #1e3a8a, 0 16px 28px rgba(30, 58, 138, 0.4);
+}
+
 .start-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 0 #b45309, 0 16px 28px rgba(180, 83, 9, 0.4);
