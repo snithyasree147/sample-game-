@@ -41,67 +41,67 @@
 
   const SENTENCE_PAIRS = [
     {
-      question: "PAST TENSE: Choose the correct sentence.",
+      question: "SUBJECT-VERB AGREEMENT: Choose the correct sentence.",
       options: [
-        { text: "She visited her grandma yesterday.", correct: true },
-        { text: "She visits her grandma yesterday.", correct: false },
-        { text: "She will visit her grandma yesterday.", correct: false },
+        { text: "Everyone in the class has submitted the essay.", correct: true },
+        { text: "Everyone in the class have submitted the essay.", correct: false },
+        { text: "Everyone in the class are submitting the essay.", correct: false },
       ],
     },
     {
-      question: "PRESENT TENSE: Choose the correct sentence.",
+      question: "SUBJECT-VERB AGREEMENT: Neither...nor rule.",
       options: [
-        { text: "They play chess every evening.", correct: true },
-        { text: "They played chess every evening.", correct: false },
-        { text: "They will play chess every evening.", correct: false },
+        { text: "Neither the teacher nor the students were late.", correct: true },
+        { text: "Neither the teacher nor the students was late.", correct: false },
+        { text: "Neither the teacher nor the students is late.", correct: false },
       ],
     },
     {
-      question: "FUTURE TENSE: Choose the correct sentence.",
+      question: "ARTICLES: Choose the sentence with the correct article.",
       options: [
-        { text: "We will travel to London next week.", correct: true },
-        { text: "We traveled to London next week.", correct: false },
-        { text: "We travel to London next week.", correct: false },
+        { text: "She is an honest leader at the university.", correct: true },
+        { text: "She is a honest leader at an university.", correct: false },
+        { text: "She is an honest leader at an university.", correct: false },
       ],
     },
     {
-      question: "PAST TENSE: Choose the correct irregular verb.",
+      question: "ARTICLES: Choose the correct definite article usage.",
       options: [
-        { text: "He wrote a letter last night.", correct: true },
-        { text: "He writes a letter last night.", correct: false },
-        { text: "He will write a letter last night.", correct: false },
+        { text: "The Nile is the longest river in Africa.", correct: true },
+        { text: "A Nile is longest river in the Africa.", correct: false },
+        { text: "An Nile is the longest river in Africa.", correct: false },
       ],
     },
     {
-      question: "PRESENT TENSE: Choose the correct sentence.",
+      question: "PREPOSITIONS: Choose the correct preposition.",
       options: [
-        { text: "Water freezes at zero degrees.", correct: true },
-        { text: "Water froze at zero degrees.", correct: false },
-        { text: "Water will freeze at zero degrees.", correct: false },
+        { text: "He is very interested in learning robotics.", correct: true },
+        { text: "He is very interested on learning robotics.", correct: false },
+        { text: "He is very interested at learning robotics.", correct: false },
       ],
     },
     {
-      question: "FUTURE TENSE: Choose the correct sentence.",
+      question: "PREPOSITIONS: Choose the correct time & place usage.",
       options: [
-        { text: "I will finish my project tomorrow.", correct: true },
-        { text: "I finished my project tomorrow.", correct: false },
-        { text: "I finish my project tomorrow.", correct: false },
+        { text: "The conference begins at 9 AM on Monday.", correct: true },
+        { text: "The conference begins on 9 AM at Monday.", correct: false },
+        { text: "The conference begins in 9 AM at Monday.", correct: false },
       ],
     },
     {
-      question: "PAST TENSE: Choose the correct negative sentence.",
+      question: "CONJUNCTIONS: Choose the correct sentence.",
       options: [
-        { text: "She did not attend the meeting.", correct: true },
-        { text: "She does not attend the meeting yesterday.", correct: false },
-        { text: "She will not attend the meeting yesterday.", correct: false },
+        { text: "Although it rained heavily, they continued the match.", correct: true },
+        { text: "Although it rained heavily, but they continued the match.", correct: false },
+        { text: "Because it rained heavily, so they continued the match.", correct: false },
       ],
     },
     {
-      question: "FUTURE TENSE: Choose the correct question form.",
+      question: "CONJUNCTIONS: Not only...but also.",
       options: [
-        { text: "Will they arrive by 6 PM?", correct: true },
-        { text: "Did they arrive tomorrow at 6 PM?", correct: false },
-        { text: "Do they arrive tomorrow at 6 PM?", correct: false },
+        { text: "She not only sings well but also plays the piano.", correct: true },
+        { text: "She not only sings well and also plays the piano.", correct: false },
+        { text: "She not only sings well or also plays the piano.", correct: false },
       ],
     },
   ];
@@ -112,7 +112,7 @@
     right: { el: gateRight, textEl: gateRightText, x: 76 },
   };
   const GATE_KEYS = ["left", "center", "right"];
-  const POINTS_PER_CORRECT = 15;
+  const POINTS_PER_CORRECT = 20;
   const STREAK_BONUS = 5;
   const WRONG_PENALTY = 5;
 
@@ -450,7 +450,7 @@
     keys.left = false;
     keys.right = false;
     viewport.classList.remove("is-running");
-    endBadge.textContent = completed ? "Level 3 Complete!" : "Time's Up!";
+    endBadge.textContent = completed ? "Level 4 Complete!" : "Time's Up!";
     endTitle.textContent = completed ? "Grammar Master!" : "Round Complete";
     summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Best Streak: ${bestStreak} · Distance: ${Math.floor(distance)} m`;
     gameOverOverlay.classList.remove("is-hidden");
@@ -492,7 +492,7 @@
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 12 · Advanced Scoring";
+    phaseLabel.textContent = "Phase 13 · Complex Grammar";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
@@ -544,7 +544,7 @@
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 12 · Advanced Scoring";
+    phaseLabel.textContent = "Phase 13 · Complex Grammar";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
