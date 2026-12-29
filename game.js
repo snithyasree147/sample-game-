@@ -16,6 +16,8 @@
   const timerValue = document.getElementById("timerValue");
   const scorePill = document.getElementById("scorePill");
   const scoreValue = document.getElementById("scoreValue");
+  const streakPill = document.getElementById("streakPill");
+  const streakValue = document.getElementById("streakValue");
   const difficultyPill = document.getElementById("difficultyPill");
   const difficultyValue = document.getElementById("difficultyValue");
   const livesPill = document.getElementById("livesPill");
@@ -111,10 +113,14 @@
   };
   const GATE_KEYS = ["left", "center", "right"];
   const POINTS_PER_CORRECT = 15;
+  const STREAK_BONUS = 5;
+  const WRONG_PENALTY = 5;
 
   let pairIndex = 0;
   let correctSide = "left";
   let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
   let correctCount = 0;
   let answeredCount = 0;
   let answerLocked = false;
@@ -180,17 +186,29 @@
     const isCorrect = side === correctSide;
 
     if (isCorrect) {
-      score += POINTS_PER_CORRECT;
+      streak += 1;
+      bestStreak = Math.max(bestStreak, streak);
+      const bonus = (streak - 1) * STREAK_BONUS;
+      const earned = POINTS_PER_CORRECT + bonus;
+      score += earned;
       correctCount += 1;
       scoreValue.textContent = String(score);
+      streakValue.textContent = streak > 1 ? `${streak}x 🔥` : String(streak);
       chosenGate.classList.add("is-correct");
-      feedbackToast.textContent = `Correct! +${POINTS_PER_CORRECT} points`;
+      feedbackToast.textContent =
+        bonus > 0
+          ? `Correct! +${earned} pts (includes +${bonus} streak bonus!)`
+          : `Correct! +${earned} pts`;
       feedbackToast.className = "feedback-toast is-correct";
     } else {
+      streak = 0;
+      score = Math.max(0, score - WRONG_PENALTY);
+      scoreValue.textContent = String(score);
+      streakValue.textContent = "0";
       const rightSentence = GATE_MAP[correctSide].textEl.textContent;
       chosenGate.classList.add("is-wrong");
       correctGate.classList.add("is-correct");
-      feedbackToast.textContent = `Wrong! Correct sentence: "${rightSentence}"`;
+      feedbackToast.textContent = `Wrong! -${WRONG_PENALTY} pts · Correct: "${rightSentence}"`;
       feedbackToast.className = "feedback-toast is-wrong";
     }
 
@@ -434,7 +452,7 @@
     viewport.classList.remove("is-running");
     endBadge.textContent = completed ? "Level 3 Complete!" : "Time's Up!";
     endTitle.textContent = completed ? "Grammar Master!" : "Round Complete";
-    summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Distance: ${Math.floor(distance)} m · Peak Speed: ${difficulty.toFixed(1)}x`;
+    summaryText.textContent = `Final Score: ${score} · Correct: ${correctCount} / ${SENTENCE_PAIRS.length} · Best Streak: ${bestStreak} · Distance: ${Math.floor(distance)} m`;
     gameOverOverlay.classList.remove("is-hidden");
   }
 
@@ -445,6 +463,8 @@
     targetX = null;
     distance = 0;
     score = 0;
+    streak = 0;
+    bestStreak = 0;
     correctCount = 0;
     answeredCount = 0;
     pairIndex = 0;
@@ -465,17 +485,19 @@
     timerPill.hidden = false;
     timerPill.classList.remove("is-warning");
     scorePill.hidden = false;
+    streakPill.hidden = false;
     difficultyPill.hidden = false;
     livesPill.hidden = false;
     distancePill.hidden = false;
     lanePill.hidden = false;
     gatePrompt.hidden = false;
     controlsHint.hidden = false;
-    phaseLabel.textContent = "Phase 11 · Hazards";
+    phaseLabel.textContent = "Phase 12 · Advanced Scoring";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     timerValue.textContent = `${ROUND_DURATION}s`;
     scoreValue.textContent = "0";
+    streakValue.textContent = "0";
     difficultyValue.textContent = "1.0x";
     livesValue.textContent = "3";
     distanceValue.textContent = "0 m";
@@ -515,13 +537,14 @@
     timerPill.hidden = true;
     timerPill.classList.remove("is-warning");
     scorePill.hidden = true;
+    streakPill.hidden = true;
     difficultyPill.hidden = true;
     livesPill.hidden = true;
     distancePill.hidden = true;
     lanePill.hidden = true;
     gatePrompt.hidden = true;
     controlsHint.hidden = true;
-    phaseLabel.textContent = "Phase 11 · Hazards";
+    phaseLabel.textContent = "Phase 12 · Advanced Scoring";
     gatesRow.style.transform = "translateX(-50%)";
     gatePhase = 0;
     renderPlayer(0);
